@@ -59,14 +59,24 @@ export default defineConfig({
                 changelog: {
                     commitlint: {
                         scopes: [
-                            'core',
-                            'extension',
-                            'errors',
-                            'aebrew',
+                            // `@tochii/cep` areas
+                            'host',
+                            'panel',
+                            'runtime',
+                            'config',
+                            // workspaces
+                            'build',
+                            'sdk',
+                            'shared',
+                            'cli',
+                            'docs',
+                            'templates',
+                            // repo
                             'scripts',
                             'ci',
                             'release',
                             'deps',
+                            'deps-dev',
                         ],
                     },
                 },
