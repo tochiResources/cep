@@ -13,6 +13,7 @@ node_modules_esm_converted/
 dist
 /build/
 *.tsbuildinfo
+**/.vitepress/cache/
 
 # Yarn
 .pnp.*
