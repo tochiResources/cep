@@ -24,7 +24,6 @@ pipeline or the packaging.
 
 - [@tochii/cep](#tochiicep)
     - [Features](#features)
-    - [Packages](#packages)
     - [Quick start](#quick-start)
     - [Documentation](#documentation)
     - [Development](#development)
@@ -57,16 +56,6 @@ guides.
 ---
 
 </details>
-
-## Packages
-
-| Package                                | Description                                                                                                                                                                                                                   | Version                                                                                                            |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [`@tochii/cep`](./)                    | Host API, typed panel client, runtime helpers, the host SDK (`@tochii/cep/sdk`) and the build toolkit (`@tochii/cep/build/*` plus the `cep-*` CLIs). Each subpath is its own entry, so bundlers only include what you import. | [![npm](https://img.shields.io/npm/v/@tochii/cep?label=)](https://www.npmjs.com/package/@tochii/cep)               |
-| [`@tochii/create-cep`](./packages/cli) | `create-cep`, the project scaffolder behind `npm create @tochii/cep`.                                                                                                                                                         | [![npm](https://img.shields.io/npm/v/@tochii/create-cep?label=)](https://www.npmjs.com/package/@tochii/create-cep) |
-
-The `@tochii/cep-shared`, `@tochii/cep-build` and `@tochii/cep-sdk` workspaces are
-internal: they are bundled into `@tochii/cep` and not published on their own.
 
 ## Quick start
 
