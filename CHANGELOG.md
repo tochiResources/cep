@@ -1,8 +1,31 @@
 # Changelog
 
-## 0.1.3 (December 2026)
+## 0.1.4 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>CI</summary>
+
+#### Release
+- Publish on pushes to `main` with a staged `npm` fallback ([#1585bb9](https://github.com/tochiResources/cep/commit/1585bb9) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.1.3 (December 2026)
 
 <details>
 <summary>Chores</summary>
@@ -21,9 +44,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.1.2 (December 2026)
 
