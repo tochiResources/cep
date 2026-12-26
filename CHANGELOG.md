@@ -1,8 +1,50 @@
 # Changelog
 
-## 0.1.7 (December 2026)
+## 0.1.8 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Documentation</summary>
+
+- Remove the Packages section from `README.md` ([#8371143](https://github.com/tochiResources/cep/commit/8371143) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>CI</summary>
+
+#### Release
+- Return to the managed release flow from `dbx` 3.4.5 ([#a1f3410](https://github.com/tochiResources/cep/commit/a1f3410) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+#### Deps
+- Update `@deltabox/toolchain` to `^3.4.5` ([#6b161f4](https://github.com/tochiResources/cep/commit/6b161f4) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Updated
+- `@tochii/cep`
+  - `@deltabox/toolchain` `^3.4.3` → `^3.4.5`
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.1.7 (December 2026)
 
 <details>
 <summary>CI</summary>
@@ -28,9 +70,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.1.6 (December 2026)
 
