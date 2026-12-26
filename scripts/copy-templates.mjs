@@ -5,7 +5,7 @@
  * same names the scaffolder itself ignores.
  */
 
-import { cpSync, existsSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,4 +33,11 @@ cpSync(source, target, {
     recursive: true,
     filter: file => !IGNORED.has(basename(file)),
 });
+// npm and Yarn never pack `.gitignore` files: ship them as `_gitignore`
+// (`create-cep` renames them back when it scaffolds).
+for (const entry of readdirSync(target, { recursive: true })) {
+    if (basename(entry) === '.gitignore') {
+        renameSync(join(target, entry), join(target, dirname(entry), '_gitignore'));
+    }
+}
 console.log(`copy-templates: ${source} -> ${target}`);
