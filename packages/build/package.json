@@ -1,6 +1,6 @@
 {
     "name": "@tochii/cep-build",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "private": true,
     "description": "Internal: the CEP build toolkit. Published as part of @tochii/cep (`@tochii/cep/build/*` and the `cep-*` bins).",
     "type": "module",
