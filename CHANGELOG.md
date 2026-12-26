@@ -1,8 +1,38 @@
 # Changelog
 
-## 0.1.6 (December 2026)
+## 0.1.7 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>CI</summary>
+
+- Pin `voidzero-dev/setup-vp` to `v1.23.2` ([#8e3eb2d](https://github.com/tochiResources/cep/commit/8e3eb2d) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+#### Deps
+- Update `node-gyp` to 13.2.0 so `tar` resolves to 8.x ([#c026269](https://github.com/tochiResources/cep/commit/c026269) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.1.6 (December 2026)
 
 <details>
 <summary>Chores</summary>
@@ -69,9 +99,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.1.5 (December 2026)
 
