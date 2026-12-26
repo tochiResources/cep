@@ -1,8 +1,30 @@
 # Changelog
 
-## 0.2.2 (December 2026)
+## 0.2.3 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Chores</summary>
+
+- Update `README.md` ([#e8c538b](https://github.com/tochiResources/cep/commit/e8c538b) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.2.2 (December 2026)
 
 <details>
 <summary>Documentation</summary>
@@ -20,9 +42,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.2.1 (December 2026)
 
