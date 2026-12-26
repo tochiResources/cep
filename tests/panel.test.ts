@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { base64Encode, createJsCryptoProvider, seal } from '@tochii/cep-shared/crypto';
 
-import { createPanelClient, customEvent } from '../src/panel/index.js';
+import { BridgeError, createPanelClient, customEvent } from '../src/panel/index.js';
 
 let cepListeners: Record<string, Array<(event: unknown) => void>> = {};
 
@@ -71,6 +71,51 @@ describe('cep panel client', () => {
             evalScript: async () => 'EvalScript error: aetoosb_dispatch is undefined',
         });
         await expect(client.call('x')).rejects.toThrow(/invalid response/);
+    });
+
+    it('throws an exported BridgeError with the call details', async () => {
+        const client = createPanelClient({
+            evalScript: async () =>
+                JSON.stringify({ ok: false, error: { code: 'not_found', message: 'nope' } }),
+        });
+        const error = await client.call('files.read').catch((caught: unknown) => caught);
+        expect(error).toBeInstanceOf(BridgeError);
+        expect(error).toMatchObject({
+            code: 'bridge_failed',
+            context: { event: 'files.read', reason: 'not_found' },
+        });
+    });
+
+    it('calls a custom dispatch global', async () => {
+        const scripts: string[] = [];
+        const client = createPanelClient({
+            dispatchName: 'acme_dispatch',
+            evalScript: async script => {
+                scripts.push(script);
+                return JSON.stringify({ ok: true, data: 1 });
+            },
+        });
+
+        await client.call('ping');
+        await client.host.info();
+        expect(scripts[0]).toContain('acme_dispatch("ping"');
+        expect(scripts[1]).toContain('acme_dispatch("host.info"');
+        expect(scripts.join('\n')).not.toContain('cep_dispatch');
+    });
+
+    it('throws the error built by createError', async () => {
+        class AcmeError extends Error {}
+        const seen: unknown[] = [];
+        const client = createPanelClient({
+            evalScript: async () => '',
+            createError: (message, details) => {
+                seen.push(details);
+                return new AcmeError(message);
+            },
+        });
+
+        await expect(client.call('ping')).rejects.toBeInstanceOf(AcmeError);
+        expect(seen).toEqual([{ event: 'ping', reason: 'no_response' }]);
     });
 
     it('throws a BridgeError when the host returns nothing', async () => {

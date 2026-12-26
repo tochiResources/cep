@@ -27,6 +27,26 @@ export interface PanelClientOptions<TCustom extends CustomNotificationMap = Cust
     customEvents?: TCustom | (() => TCustom);
     /** Pre-shared key for decrypting sealed host→panel events. */
     crypto?: CryptoConfig;
+    /**
+     * The host dispatch global to call (default `cep_dispatch`). Match the
+     * `dispatchName` passed to the host's `installBridge`.
+     */
+    dispatchName?: string;
+    /**
+     * Build the error thrown when a bridge call fails (default: a `BridgeError`
+     * with code `bridge_failed`). Use it to throw your project's own error type.
+     */
+    createError?: (message: string, details: PanelBridgeErrorDetails) => Error;
+}
+
+/** What went wrong in a failed bridge call, passed to `createError`. */
+export interface PanelBridgeErrorDetails {
+    /** The event that was called. */
+    event: string;
+    /** `no_response`, `invalid_response`, or the host's error code for `ok: false`. */
+    reason: string;
+    /** The first 200 characters of an invalid response. */
+    response?: string;
 }
 
 /**

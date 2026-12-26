@@ -1,79 +1,199 @@
 # The bridge
 
-The CEP panel and the After Effects host communicate over a single
-`evalScript` channel: the panel calls a global function
-(`cep_dispatch(event, payloadJson)`) and receives a JSON reply. `@tochii/cep`
-wraps this in a typed client and a small event registry.
+The panel and the After Effects host share one channel: the panel evaluates a
+script in the host with `evalScript` and gets a string back. `@tochii/cep` builds
+a small protocol on top of it:
+
+- **Panel → host (request/response).** The panel calls a global
+  `cep_dispatch(event, payloadJson)`. The host looks up the handler registered
+  for `event`, runs it and returns a JSON `BridgeResponse`.
+- **Host → panel (push).** The host raises CEP events (`CSXSEvent`) and the
+  panel subscribes to them as typed notifications.
 
 ## Host side
 
-Register events and install the bridge in the ExtendScript entry:
+Register handlers, then install the bridge, in each ExtendScript entry:
 
-```ts
-import { install, register } from '@tochii/cep/host';
+```ts [src/sdk/entry.ts]
+import { getHost, install, register } from '@tochii/cep/host';
 
 register<{ path: string }>('files.read', payload => {
-    const file = new File(payload.path);
-    return { contents: file.exists ? file.read() : null };
+    return { contents: getHost().readFile(payload.path) };
 });
 
 install();
 ```
 
-`register<T>(event, handler)` stores a handler; `install()` registers the built-in
-`host.*`/`headless.*` events and publishes `cep_dispatch`. Handlers return a value
-or a `BridgeResponse` (`{ ok, data }` / `{ ok: false, error }`).
+- `register<T>(event, handler)` stores a handler, replacing any previous one
+  for the same event. The handler gets the decoded payload.
+- A handler returns either plain data, which is wrapped as `{ ok: true, data }`,
+  or a full `BridgeResponse`. Use `ok(data)` and `fail(code, message)` to build
+  one yourself.
+- A handler that throws becomes `{ ok: false, error: { code: 'handler_error' } }`
+  and also shows a native alert. An unknown event returns `unknown_event`.
+- `install(version?)` registers the built-in events below, loads the CEP event
+  library for notifications (`installNotifier`) and publishes the globals. It
+  is safe to call more than once.
+
+`install()` publishes three globals on the host:
+
+| Global            | Default name   | What it is                                                       |
+| ----------------- | -------------- | ---------------------------------------------------------------- |
+| Dispatch function | `cep_dispatch` | What the panel calls through `evalScript`.                       |
+| Notify function   | `cep_notify`   | Raise a notification from any script (`cep_notify(type, json)`). |
+| Namespace         | `Cep`          | `{ dispatch, listEvents, notify, version }`, for diagnostics.    |
+
+It then raises the `cep.ready` notification with the installed `version`.
+
+### Built-in events
+
+| Event           | Returns                                                                    |
+| --------------- | -------------------------------------------------------------------------- |
+| `host.info`     | App, project and OS info (`HostAppInfo`).                                  |
+| `host.project`  | The active project's name, `.aep` path and folder (`HostProjectInfo`).     |
+| `host.version`  | The installed host-script version.                                         |
+| `host.events`   | Every registered event name.                                               |
+| `host.alert`    | Shows a native alert: `{ message, title? }` → `{ shown }`.                 |
+| `headless.ping` | `HeadlessStatus`: whether the headless host is up, plus any provider data. |
+
+::: tip One dispatch function, several scripts
+Every extension in a bundle that installs the bridge publishes the same
+global `cep_dispatch`, and whichever script ran last wins. Register the same
+full set of events in every entry (the UI panel's and the headless host's).
+The simplest way is a shared `install()` function, as
+[AeToOsb](/guide/example-aetoosb#one-install-for-every-entry) does.
+:::
 
 ## Panel side
 
-```ts
+```ts [src/main.ts]
 import { evalScriptPromise } from '@tochii/cep/csinterface';
 import { createPanelClient } from '@tochii/cep/panel';
 
 const client = createPanelClient({ evalScript: evalScriptPromise });
 
-// request / response
-const result = await client.call<{ contents: string | null }>('files.read', {
+// Request/response: unwraps `data`, throws on `ok: false`.
+const file = await client.call<{ contents: string | null }>('files.read', {
     path: 'C:/project/notes.txt',
 });
 
-// raw dispatch (returns the full BridgeResponse)
-const response = await client.dispatch('host.info');
+// The raw envelope, without throwing.
+const response = await client.dispatch('host.version');
+if (!response.ok) console.warn(response.error);
+
+// Typed wrappers for the built-in events.
+const info = await client.host.info();
+const status = await client.headless.ping();
 ```
 
-Errors are thrown as `BridgeError` (with a `code` and `context`).
+`createPanelClient` takes:
 
-## Push notifications (host → panel)
+| Option         | Description                                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `evalScript`   | `(script: string) => Promise<unknown>`, normally `evalScriptPromise` from `@tochii/cep/csinterface`. Inject a fake in tests. |
+| `customEvents` | Your custom notification payload types (see below).                                                                          |
+| `crypto`       | A pre-shared key to decrypt sealed host notifications. See [Sync & encryption](/guide/sync#encrypted-notifications).         |
 
-ExtendScript raises CSEvents; the panel subscribes:
+Besides `call`/`dispatch`, the client exposes:
+
+- `evalJson(script)`: evaluates a JSON-producing script.
+- `notifications`: host pushes.
+- `on`/`emit`: a small panel-local event bus.
+- `sync`: wrappers for `sync.*` host events.
+- `csInterface`, `events`, `system`, `fs`, `menus` and `environment`: the
+  [CEP runtime](/guide/csinterface), so panel code can use the client alone.
+
+A failed call throws a `BridgeError` (exported from `@tochii/cep/panel`) with
+`code: 'bridge_failed'` and a `context` of `{ event, reason, response? }`. The
+`reason` is the host's error code for `ok: false`, or `no_response` /
+`invalid_response` when the reply is missing or isn't JSON, for example when the
+host script failed to load.
 
 ```ts
-import { notify } from '@tochii/cep/host'; // host side
+import { BridgeError } from '@tochii/cep/panel';
 
-notify('cep.progress', { percent: 42 });
+try {
+    await client.call('files.read', { path });
+} catch (error) {
+    if (error instanceof BridgeError) console.warn(error.context);
+}
+```
 
-// panel side
-client.notifications.on('cep.progress', payload => {
-    console.log(payload); // { percent: 42 }
+To throw your project's own error type instead, pass `createError`:
+
+```ts
+const client = createPanelClient({
+    evalScript: evalScriptPromise,
+    createError: (message, { event, reason }) => new MyError(message, { event, reason }),
 });
 ```
 
-The built-in notification names live in `HOST_NOTIFICATIONS` (`cep.ready`,
-`cep.log`, `cep.notify`, `cep.progress`, `cep.error`, …). Custom names are
-allowed; declare their payload types with `PanelClientOptions.customEvents`.
+## Notifications (host → panel)
+
+```ts
+// host
+import { notify, notifyProgress } from '@tochii/cep/host';
+
+notifyProgress(42, 'Rendering…'); // cep.progress { percent, message }
+notify('files.changed', { path: '/tmp/a.txt' }); // any custom name
+
+// panel
+const off = client.notifications.on('cep.progress', ({ percent }) => {
+    console.log(percent);
+});
+client.notifications.once('cep.ready', ({ version }) => console.log(version));
+```
+
+The host has a helper for each built-in notification: `notifyLog`,
+`notifyError`, `notifyMessage`, `notifyExportBegin`, `notifyExportProgress`,
+`notifyExportDone`, `notifyExportError`, `notifySettingsChanged` and
+`notifyProjectUpdated`. Their names come from `HOST_NOTIFICATIONS`:
+
+`cep.ready`, `cep.log`, `cep.notify`, `cep.progress`, `cep.error`,
+`cep.settings.changed`, `cep.project.updated`, `cep.export.begin`,
+`cep.export.progress`, `cep.export.done`, `cep.export.error`.
+
+### Typing custom notifications
+
+Declare custom events in `cep.config.ts` and run `cep-config types`. The
+generated `cep.types.d.ts` makes them typed everywhere (see
+[Generating types](/guide/config#generating-types)). Or type them inline:
+
+```ts
+import { createPanelClient, customEvent } from '@tochii/cep/panel';
+
+const client = createPanelClient({
+    evalScript: evalScriptPromise,
+    customEvents: {
+        'files.changed': customEvent<{ path: string }>(),
+    },
+});
+
+client.notifications.on('files.changed', ({ path }) => console.log(path));
+```
+
+`customEvent<T>()` only carries a type; its runtime value is ignored.
 
 ## Custom names
 
-The published globals default to `cep_dispatch` / `cep_notify` and the `Cep`
-namespace, and the notifications default to the `cep.*` namespace. Both are
-configurable, so a consumer can keep its own wire contract:
+You can rename the globals and the notification prefix, so two extensions
+built on `@tochii/cep` never overwrite each other's `cep_dispatch`:
 
-```ts
-import { installBridge, register } from '@tochii/cep/host';
-import { configureNotifications, createHostNotifications } from '@tochii/cep/host';
+```ts [host]
+import {
+    configureNotifications,
+    createHostNotifications,
+    installBridge,
+    installNotifier,
+    registerHeadlessEvents,
+    registerHostEvents,
+} from '@tochii/cep/host';
 
-register('files.read', () => ({ ok: true }));
-configureNotifications(createHostNotifications('myext'));
+configureNotifications(createHostNotifications('myext')); // myext.ready, myext.log, …
+
+registerHostEvents();
+registerHeadlessEvents();
+installNotifier();
 installBridge('1.0.0', {
     dispatchName: 'myext_dispatch',
     notifyName: 'myext_notify',
@@ -82,8 +202,19 @@ installBridge('1.0.0', {
 });
 ```
 
-`installBridge(version, options?)` falls back to `DEFAULT_DISPATCH_NAME` /
-`DEFAULT_NOTIFY_NAME` / `DEFAULT_HOST_NAMESPACE` for any option you omit. On the
-panel side, the matching notification payload types are parameterised by the
-namespace prefix: `NotificationName<TCustom, 'myext'>` and
-`NotificationPayload<N, TCustom, 'myext'>`.
+`installBridge(version, options?)` is the lower-level half of `install()`. Any
+option you leave out falls back to `DEFAULT_DISPATCH_NAME`,
+`DEFAULT_NOTIFY_NAME` or `DEFAULT_HOST_NAMESPACE`.
+
+On the panel side, pass the same dispatch name to the client:
+
+```ts [panel]
+const client = createPanelClient<MyEvents, 'myext'>({
+    evalScript: evalScriptPromise,
+    dispatchName: 'myext_dispatch',
+});
+```
+
+The second type parameter is the notification prefix, so
+`PanelClient<TCustom, 'myext'>` types `myext.*` notification names. See how
+[AeToOsb](/guide/example-aetoosb#custom-wire-names) does it.

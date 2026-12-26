@@ -9,7 +9,7 @@ import { linkExtension, unlinkExtension } from './symlink.js';
 /**
  * CLI: install a built CEP extension for local development.
  *
- * `cep-dev -d dist -i com.example.cep -s global \
+ * `cep-dev -d dist -i com.example.cep [-s local|global] \
  *   [--extensions-dir <dir>] [-p 8092] [--debug-id <extensionId>] \
  *   [-u|--dev-server http://127.0.0.1:5173] [--no-link] [--no-debug] [--unlink]`
  */
@@ -19,7 +19,7 @@ function main(): void {
         options: {
             dist: { type: 'string', short: 'd', default: 'dist' },
             id: { type: 'string', short: 'i', default: 'com.example.cep' },
-            scope: { type: 'string', short: 's', default: 'global' },
+            scope: { type: 'string', short: 's', default: 'local' },
             'extensions-dir': { type: 'string' },
             port: { type: 'string', short: 'p' },
             'debug-id': { type: 'string' },
@@ -33,7 +33,12 @@ function main(): void {
 
     const distDir = values.dist;
     const bundleId = values.id;
-    const scope = values.scope as DevScope;
+    if (values.scope !== 'local' && values.scope !== 'global') {
+        console.error(`cep-dev: --scope must be "local" or "global" (got "${values.scope}")`);
+        process.exitCode = 1;
+        return;
+    }
+    const scope: DevScope = values.scope;
     const extensionsDir = values['extensions-dir'];
     const port = Number(values.port ?? DEFAULT_DEBUG_PORT);
     const debugId = values['debug-id'];

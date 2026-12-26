@@ -18,7 +18,6 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  * settings and the workspace `tsconfig.json` files. Formatting/linting are Ox
  * (Oxfmt/Oxlint) via `vp fmt` / `vp lint`.
  */
-/** Release `publish` step: pack each public package with Yarn, then publish it with npm (OIDC). */
 /**
  * Publish every public workspace (`@tochii/cep`, then `@tochii/create-cep`) with
  * provenance. `yarn npm publish` rewrites `workspace:`/`catalog:` ranges and, with
@@ -288,6 +287,7 @@ export default defineConfig({
             'bin/cep-assets': 'src/bin/cep-assets.ts',
             'bin/cep-config': 'src/bin/cep-config.ts',
             'bin/cep-dev': 'src/bin/cep-dev.ts',
+            'bin/cep-install': 'src/bin/cep-install.ts',
             'bin/cep-jsx': 'src/bin/cep-jsx.ts',
             'bin/cep-lint-es3': 'src/bin/cep-lint-es3.ts',
             'bin/cep-manifest': 'src/bin/cep-manifest.ts',

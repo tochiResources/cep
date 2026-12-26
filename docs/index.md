@@ -3,8 +3,8 @@ layout: home
 
 hero:
     name: '@tochii/cep'
-    text: After Effects CEP extensions, in modern TypeScript
-    tagline: A tiny framework for building CEP panels — typed host bridge, ExtendScript bundling to ES3, packaging and a scaffold CLI.
+    text: Framework for After Effects CEP Extensions
+    tagline: A typed host bridge, ES3 bundling, manifest generation and ZXP packaging in one package.
     actions:
         - theme: brand
           text: Get started
@@ -12,24 +12,39 @@ hero:
         - theme: alt
           text: Scaffold a project
           link: /guide/scaffolding
+        - theme: alt
+          text: API reference
+          link: /reference/package
 
 features:
-    - title: Write modern ES2022
-      details: Author the panel in ES2022/TypeScript and the host in TypeScript. The build lowers ExtendScript to ES3 automatically.
-    - title: Typed host bridge
-      details: Call the After Effects host with `client.call(event, payload)` and receive typed JSON. Push notifications arrive as CSEvents.
-    - title: One build toolkit
-      details: Vite for the panel, a Babel/esbuild pipeline for ExtendScript, manifest emission, JSXBIN and `.zip`/`.zxp` packaging.
-    - title: Scaffold in seconds
-      details: '`npm create @tochii/cep` scaffolds a ready-to-build extension from a template.'
+    - icon: 🧩
+      title: Modern TypeScript
+      details: Write both the panel and the host in TypeScript. The host is bundled down to ES3 for ExtendScript.
+      link: /guide/build
+    - icon: 🔌
+      title: Typed bridge
+      details: Call host events from the panel and get typed results and notifications back.
+      link: /guide/bridge
+    - icon: ⚙️
+      title: One config
+      details: A single config file drives the manifest, types, packaging and signing.
+      link: /guide/config
+    - icon: 🛠️
+      title: Panel runtime
+      details: Polyfills, feature flags, logging, Node workers and live sync for CEP panels.
+      link: /guide/runtime
 ---
 
 ## What is it?
 
-`@tochii/cep` is the reusable core extracted from [AeToOsb](https://aetoosb.tochi.moe):
-everything you need to build an After Effects CEP extension without hand-rolling
-the `CSInterface` boilerplate, the ExtendScript ES3 pipeline or the packaging.
+`@tochii/cep` covers everything you need to build an After Effects CEP
+extension without hand-rolling the `CSInterface` boilerplate, the ExtendScript
+ES3 pipeline or the packaging.
 
-It is isomorphic-friendly — the panel runtime works in the CEP Chromium renderer
-and the host runtime is bundled to ES3 for After Effects — and has no
-project-specific assumptions: names, bundle ids and events are yours.
+It has no project-specific assumptions: names, bundle ids and events are yours.
+Each part ships as its own subpath export, so the host bundle only contains
+ES3-safe code and the panel bundle never pulls in the Node-only build toolkit.
+
+```sh
+npm create @tochii/cep@latest my-extension
+```

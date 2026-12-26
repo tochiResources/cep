@@ -1,81 +1,119 @@
 # Getting started
 
-`@tochii/cep` has two halves that ship in one package:
+A CEP extension has two halves that run in different engines, plus a build that
+glues them together. `@tochii/cep` covers all three:
 
-- **Panel runtime** — runs in the CEP Chromium renderer (`@tochii/cep/panel`,
-  `@tochii/cep/csinterface`, `@tochii/cep/runtime`).
-- **Host runtime** — the ExtendScript API, bundled to ES3 (`@tochii/cep` root).
-- **Build toolkit** — `@tochii/cep/build/*` and the `cep-*` bins (Vite CSS pipeline, ExtendScript
-  bundler, manifest, packaging).
+| Part      | Runs in                                        | Import from                                                             |
+| --------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| **Host**  | After Effects' ExtendScript engine (ES3)       | `@tochii/cep/host`, `@tochii/cep/sdk`                                   |
+| **Panel** | The CEP Chromium renderer (with optional Node) | `@tochii/cep/panel`, `@tochii/cep/csinterface`, `@tochii/cep/runtime/*` |
+| **Build** | Node, at build time                            | `@tochii/cep/build/*`, `@tochii/cep/config` and the `cep-*` CLIs        |
 
-## Install
+The panel can't call After Effects directly. It evaluates a script in the host
+through `evalScript`, and the host answers with JSON. `@tochii/cep` turns that
+into a [typed bridge](/guide/bridge).
 
-```sh
-# in a project created with `npm create @tochii/cep`
-yarn add @tochii/cep
-```
+## Requirements
 
-## Minimal extension
+- Node `^22.18.0` or `>=24.11.0` for the build.
+- After Effects CC 2014 (CEP 5) or later. The defaults target that floor:
+  host version `12.0`, CSXS `5.0` and Chromium 37 for the panel bundle.
 
-The fastest path is the scaffolder:
+## Scaffold a project
+
+The quickest start is the scaffolder:
 
 ```sh
 npm create @tochii/cep@latest my-extension
 cd my-extension
-yarn
-yarn build
+npm install
+npm run build
 ```
 
-See [Scaffolding a project](/guide/scaffolding) for the interactive options and
-[Project structure](/guide/project-structure) for what a template contains.
+This gives you a panel, an ExtendScript host, an invisible headless host and a
+build that produces `release/<name>/<bundleId>.zip` and `.zxp`. See
+[Scaffolding a project](/guide/scaffolding) for the options and
+[Project structure](/guide/project-structure) for what's inside.
 
-## Manual setup
+## Add it to an existing project
 
-1. Add `cep.config.ts` describing your extension:
+```sh
+npm install @tochii/cep
+```
 
-    ```ts
-    import { defineCEP } from '@tochii/cep/config';
+### 1. Describe the extension
 
-    export default defineCEP({
-        bundleId: 'com.example.myextension',
-        bundleName: 'MyExtension',
-        paths: { dist: 'dist', outRoot: 'release' },
+```ts [cep.config.ts]
+import { defineCEP } from '@tochii/cep/config';
+
+export default defineCEP({
+    bundleId: 'com.example.myextension',
+    bundleName: 'MyExtension',
+    // Read `bundleVersion` (and a prerelease `tag`) from package.json.
+    packageJson: true,
+    paths: { dist: 'dist', outRoot: 'release' },
+    panels: [
+        {
+            id: 'panel',
+            title: 'MyExtension',
+            type: 'Modeless',
+            main: './index.html',
+            script: './bin/index.jsx',
+            size: { width: 320, height: 420 },
+        },
+    ],
+});
+```
+
+See [Extension config](/guide/config) for every option.
+
+### 2. Write the host
+
+```ts [src/sdk/entry.ts]
+import { install, register } from '@tochii/cep/host';
+
+register<{ name?: string }>('hello.greet', payload => ({
+    message: 'Hello, ' + (payload && payload.name ? payload.name : 'world') + '!',
+}));
+
+install();
+```
+
+This file is bundled to `dist/bin/index.jsx`, the panel's `ScriptPath`. Keep it
+ES3-friendly: the bundler lowers syntax, but it can't add missing globals such
+as `Set` or `Map`.
+
+### 3. Call it from the panel
+
+```ts [src/main.ts]
+import { evalScriptPromise, isCepAvailable } from '@tochii/cep/csinterface';
+import { createPanelClient } from '@tochii/cep/panel';
+
+const client = createPanelClient({ evalScript: evalScriptPromise });
+
+if (isCepAvailable()) {
+    const { message } = await client.call<{ message: string }>('hello.greet', {
+        name: 'After Effects',
     });
-    ```
+    console.log(message);
+}
+```
 
-2. Add a host entry (`src/sdk/entry.ts`):
+### 4. Build
 
-    ```ts
-    import { install, register } from '@tochii/cep/host';
-
-    register<{ name?: string }>('hello.greet', payload => ({
-        message: `Hello, ${payload?.name ?? 'world'}!`,
-    }));
-
-    install();
-    ```
-
-3. Add a panel entry (`src/main.ts`):
-
-    ```ts
-    import { evalScriptPromise, isCepAvailable } from '@tochii/cep/csinterface';
-    import { createPanelClient } from '@tochii/cep/panel';
-
-    const client = createPanelClient({ evalScript: evalScriptPromise });
-
-    if (isCepAvailable()) {
-        const { message } = await client.call<{ message: string }>('hello.greet', {
-            name: 'After Effects',
-        });
-        console.log(message);
+```json [package.json]
+{
+    "scripts": {
+        "build": "vite build && cep-jsx --entry index=src/sdk/entry.ts && cep-manifest dist/CSXS/manifest.xml && cep-package"
     }
-    ```
+}
+```
 
-4. Build:
+`vite build` writes the panel to `dist/`. `cep-jsx` bundles the host to
+`dist/bin/index.jsx`, and `cep-manifest` writes `dist/CSXS/manifest.xml` from
+`cep.config.ts`. `cep-package` then produces the release folder, `.zip` and
+`.zxp`. [Build & package](/guide/build) covers each step and the programmatic
+API.
 
-    ```sh
-    vite build
-    cep-jsx --outdir dist/bin --entry index=src/sdk/entry.ts
-    cep-manifest dist/CSXS/manifest.xml
-    cep-package --dist dist --out release --id com.example.myextension
-    ```
+To load it in After Effects while you work, see
+[Development workflow](/guide/development).

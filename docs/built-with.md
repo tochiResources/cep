@@ -11,6 +11,7 @@ plug-ins.
 
 - Site: <https://aetoosb.tochi.moe>
 - Source: <https://github.com/tochiResources/AeToOsb>
+- Walkthrough: [how AeToOsb uses `@tochii/cep`](/guide/example-aetoosb)
 
 ---
 
