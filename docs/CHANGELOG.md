@@ -1,8 +1,20 @@
 # Changelog
 
-## 0.2.0 (December 2026)
+## 0.2.2 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Documentation</summary>
+
+- Add favicon ([#115dd28](https://github.com/tochiResources/cep/commit/115dd28) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<!-- release:end -->
+
+
+## 0.2.0 (December 2026)
 
 <details>
 <summary>Documentation</summary>
@@ -10,9 +22,6 @@
 - Rewrite the guide and reference for the current API ([#8a17546](https://github.com/tochiResources/cep/commit/8a17546) by [T0chi](https://github.com/T0chi))
 
 </details>
-
-<!-- release:end -->
-
 
 ## 0.1.5 (December 2026)
 

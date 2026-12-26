@@ -5,7 +5,6 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![CI](https://github.com/tochiResources/cep/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/tochiResources/cep/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@tochii/cep?label=npm)](https://www.npmjs.com/package/@tochii/cep)
-[![node](https://img.shields.io/badge/node-%5E22.18%20%7C%7C%20%3E%3D24.11-brightgreen)](./package.json)
 [![latest release](https://img.shields.io/github/v/release/tochiResources/cep)](https://github.com/tochiResources/cep/releases/latest)
 
 `@tochii/cep` is a small framework for building Adobe After Effects CEP panels.
