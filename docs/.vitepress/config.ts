@@ -7,6 +7,8 @@ export default defineConfig({
     title: '@tochii/cep',
     description: 'Build After Effects CEP extensions with modern TypeScript/JavaScript.',
     base: '/',
+    // Served from `docs/public/favicon.svg`.
+    head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]],
     cleanUrls: true,
     lastUpdated: true,
     themeConfig: {
