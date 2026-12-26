@@ -1,0 +1,129 @@
+{
+    "name": "@tochii/cep",
+    "version": "0.1.0",
+    "description": "After Effects CEP extension framework: ExtendScript host API, typed panel client and build toolkit.",
+    "license": "MIT",
+    "author": "T0chi",
+    "homepage": "https://cep.tochi.moe",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tochiResources/cep.git"
+    },
+    "type": "module",
+    "workspaces": [
+        "packages/*",
+        "docs"
+    ],
+    "resolutions": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+        "vitest": "5.1.2"
+    },
+    "scripts": {
+        "build": "dbx run --filter \"./packages/*\" build && vp pack && node scripts/post-dts.mjs && dbx run --filter ./docs build",
+        "fmt": "dbx fmt",
+        "lint": "dbx lint --fix",
+        "check": "dbx check",
+        "typecheck": "tsc -p tsconfig.build.json --noEmit && dbx run -r typecheck",
+        "test": "vp test && dbx run -r test",
+        "dbx:sync": "dbx sync",
+        "dbx:watch": "dbx watch",
+        "commitlint": "commitlint",
+        "prepare": "vp hooks enable",
+        "w:build": "yarn workspace @tochii/cep-build",
+        "w:cli": "yarn workspace @tochii/create-cep",
+        "w:docs": "yarn workspace @tochii/cep-docs",
+        "w:sdk": "yarn workspace @tochii/cep-sdk",
+        "w:shared": "yarn workspace @tochii/cep-shared"
+    },
+    "dependencies": {
+        "@babel/core": "^8.1.9",
+        "@babel/parser": "^8.1.9",
+        "@babel/plugin-transform-member-expression-literals": "^8.1.5",
+        "@babel/plugin-transform-property-literals": "^8.1.5",
+        "@babel/plugin-transform-reserved-words": "^8.1.5",
+        "@babel/preset-env": "^8.1.5",
+        "@babel/preset-typescript": "^8.1.8",
+        "@babel/types": "^8.1.8",
+        "adm-zip": "^0.6.1",
+        "esbuild": "^0.28.2",
+        "postcss": "^8.5.35",
+        "types-for-adobe": "^7.2.6"
+    },
+    "devDependencies": {
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
+        "@deltabox/toolchain": "catalog:",
+        "@tochii/cep-build": "workspace:*",
+        "@tochii/cep-sdk": "workspace:*",
+        "@tochii/cep-shared": "workspace:*",
+        "@types/node": "catalog:",
+        "@types/ws": "^8.18.2",
+        "@typescript/native-preview": "catalog:",
+        "tsx": "catalog:",
+        "typescript": "catalog:",
+        "vite-plus": "catalog:",
+        "ws": "^8.23.4"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "files": [
+        "dist"
+    ],
+    "types": "./dist/index.d.ts",
+    "sideEffects": [
+        "./dist/bin/*.js"
+    ],
+    "bin": {
+        "cep-assets": "./dist/bin/cep-assets.js",
+        "cep-config": "./dist/bin/cep-config.js",
+        "cep-dev": "./dist/bin/cep-dev.js",
+        "cep-jsx": "./dist/bin/cep-jsx.js",
+        "cep-lint-es3": "./dist/bin/cep-lint-es3.js",
+        "cep-manifest": "./dist/bin/cep-manifest.js",
+        "cep-matrix": "./dist/bin/cep-matrix.js",
+        "cep-modules": "./dist/bin/cep-modules.js",
+        "cep-package": "./dist/bin/cep-package.js",
+        "cep-release": "./dist/bin/cep-release.js"
+    },
+    "exports": {
+        ".": "./dist/index.js",
+        "./host": "./dist/host.js",
+        "./panel": "./dist/panel/index.js",
+        "./csinterface": "./dist/csinterface.js",
+        "./crypto": "./dist/crypto.js",
+        "./crypto/node": "./dist/crypto-node.js",
+        "./build": "./dist/build.js",
+        "./build/assets": "./dist/build/assets.js",
+        "./build/config": "./dist/build/config.js",
+        "./build/css": "./dist/build/css.js",
+        "./build/dev": "./dist/build/dev.js",
+        "./build/gen": "./dist/build/gen.js",
+        "./build/jsx": "./dist/build/jsx.js",
+        "./build/jsxbin": "./dist/build/jsxbin.js",
+        "./build/manifest": "./dist/build/manifest.js",
+        "./build/matrix": "./dist/build/matrix.js",
+        "./build/modules": "./dist/build/modules.js",
+        "./build/package": "./dist/build/package.js",
+        "./build/project": "./dist/build/project.js",
+        "./build/release": "./dist/build/release.js",
+        "./build/types": "./dist/build/types.js",
+        "./config": "./dist/config.js",
+        "./sdk": "./dist/sdk.js",
+        "./runtime": "./dist/runtime/index.js",
+        "./runtime/features": "./dist/runtime/features.js",
+        "./runtime/node": "./dist/runtime/node.js",
+        "./runtime/polyfills": "./dist/runtime/polyfills.js",
+        "./runtime/lifecycle": "./dist/runtime/lifecycle.js",
+        "./runtime/patches": "./dist/runtime/patches.js",
+        "./runtime/log": "./dist/runtime/log.js",
+        "./runtime/sync": "./dist/runtime/sync/index.js",
+        "./delegate": "./dist/delegate/index.js",
+        "./delegate/worker": "./dist/delegate/worker.js",
+        "./package.json": "./package.json"
+    },
+    "packageManager": "yarn@4.17.1",
+    "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+    }
+}

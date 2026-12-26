@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "composite": true,
+        "types": ["node"],
+        "allowJs": true,
+        "noEmit": false,
+        "declaration": true,
+        "emitDeclarationOnly": true,
+        "paths": {
+            "@tochii/cep": ["./src/index.ts"],
+            "@tochii/cep/*": ["./src/*"],
+            "@tochii/cep-build": ["./packages/build/src/index.ts"],
+            "@tochii/cep-build/*": ["./packages/build/src/*"]
+        }
+    },
+    "references": [
+        { "path": "./packages/build/tsconfig.json" }
+    ]
+}

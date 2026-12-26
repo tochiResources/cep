@@ -1,0 +1,24 @@
+{
+    "extends": "./tsconfig.default.json",
+    "include": [
+        "src",
+        "tests",
+        "tsdown.config.ts",
+        "vitest.config.ts",
+        "../../package.json"
+    ],
+    "compilerOptions": {
+        "composite": false,
+        "paths": {
+            "@tochii/cep-template-default/host": [
+                "../../templates/default/src/host/index.ts"
+            ],
+            "@tochii/cep-template-default/*": [
+                "../../templates/default/src/*"
+            ],
+            "@tochii/cep-docs/*": [
+                "../../docs/src/*"
+            ]
+        }
+    }
+}

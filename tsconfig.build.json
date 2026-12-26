@@ -1,0 +1,38 @@
+{
+    "extends": "./tsconfig.default.json",
+    "compilerOptions": {
+        "paths": {
+            "@tochii/cep": ["./src/index.ts"],
+            "@tochii/cep/*": ["./src/*"],
+            "@tochii/cep-shared": ["./packages/shared/src/index.ts"],
+            "@tochii/cep-shared/crypto": ["./packages/shared/src/lib/crypto/index.ts"],
+            "@tochii/cep-shared/crypto/node": ["./packages/shared/src/lib/crypto/node.ts"],
+            "@tochii/cep-shared/csinterface": ["./packages/shared/src/lib/csinterface/index.ts"],
+            "@tochii/cep-shared/csinterface/*": ["./packages/shared/src/lib/csinterface/*.ts"],
+            "@tochii/cep-shared/global-names": ["./packages/shared/src/lib/global-names.ts"],
+            "@tochii/cep-shared/notifications": ["./packages/shared/src/lib/notifications.ts"],
+            "@tochii/cep-shared/sync-events": ["./packages/shared/src/sync/events.ts"],
+            "@tochii/cep-shared/types": ["./packages/shared/src/types/index.ts"],
+            "@tochii/cep-shared/types/*": ["./packages/shared/src/types/*.ts"],
+            "@tochii/cep-build": ["./packages/build/src/index.ts"],
+            "@tochii/cep-build/assets": ["./packages/build/src/assets/index.ts"],
+            "@tochii/cep-build/config": ["./packages/build/src/config.ts"],
+            "@tochii/cep-build/css": ["./packages/build/src/css/index.ts"],
+            "@tochii/cep-build/dev": ["./packages/build/src/dev/index.ts"],
+            "@tochii/cep-build/jsx": ["./packages/build/src/jsx/index.ts"],
+            "@tochii/cep-build/jsxbin": ["./packages/build/src/jsxbin/index.ts"],
+            "@tochii/cep-build/manifest": ["./packages/build/src/manifest/index.ts"],
+            "@tochii/cep-build/matrix": ["./packages/build/src/matrix/index.ts"],
+            "@tochii/cep-build/modules": ["./packages/build/src/modules/index.ts"],
+            "@tochii/cep-build/package": ["./packages/build/src/package/index.ts"],
+            "@tochii/cep-build/release": ["./packages/build/src/release/index.ts"],
+            "@tochii/cep-build/types": ["./packages/build/src/types/index.ts"],
+            "@tochii/cep-build/gen": ["./packages/build/src/gen/index.ts"],
+            "@tochii/cep-build/project": ["./packages/build/src/project/index.ts"],
+            "@tochii/cep-build/*": ["./packages/build/src/*.ts"],
+            "@tochii/cep-sdk": ["./packages/sdk/src/index.ts"]
+        }
+    },
+    "include": ["src", "tsdown.config.ts", "vitest.config.ts", "package.json"],
+    "exclude": ["**/dist", "**/node_modules"]
+}

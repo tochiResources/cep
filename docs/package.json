@@ -1,0 +1,25 @@
+{
+    "name": "@tochii/cep-docs",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "@tochii/cep documentation (VitePress).",
+    "scripts": {
+        "dev": "vitepress dev",
+        "build": "vitepress build --outDir dist",
+        "preview": "vitepress preview --outDir dist",
+        "test": "vp test --passWithNoTests",
+        "typecheck": "tsc -p tsconfig.json --noEmit"
+    },
+    "devDependencies": {
+        "@deltabox/toolchain": "catalog:",
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vite-plus": "catalog:",
+        "vitepress": "^1.6.4"
+    },
+    "packageManager": "yarn@4.17.1",
+    "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "name": "@tochii/cep-sdk",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Internal: the generic, extendable After Effects host SDK. Published as `@tochii/cep/sdk`.",
+    "type": "module",
+    "license": "MIT",
+    "author": "T0chi",
+    "homepage": "https://cep.tochi.moe",
+    "devDependencies": {
+        "@deltabox/toolchain": "catalog:",
+        "@tochii/cep-shared": "workspace:*",
+        "@types/node": "catalog:",
+        "tsx": "catalog:",
+        "types-for-adobe": "^7.2.6",
+        "typescript": "catalog:",
+        "vite-plus": "catalog:"
+    },
+    "files": [
+        "dist"
+    ],
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": "./dist/index.js",
+        "./package.json": "./package.json"
+    },
+    "packageManager": "yarn@4.17.1",
+    "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tochiResources/cep.git",
+        "directory": "packages/sdk"
+    }
+}

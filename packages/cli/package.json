@@ -1,0 +1,36 @@
+{
+    "name": "@tochii/create-cep",
+    "version": "0.1.0",
+    "description": "Scaffold a new After Effects CEP extension with @tochii/cep (`npm create @tochii/cep`).",
+    "type": "module",
+    "license": "MIT",
+    "author": "T0chi",
+    "homepage": "https://cep.tochi.moe",
+    "bin": "./dist/index.js",
+    "dependencies": {
+        "@clack/prompts": "catalog:"
+    },
+    "devDependencies": {
+        "@deltabox/toolchain": "catalog:",
+        "@types/node": "catalog:",
+        "tsx": "catalog:",
+        "typescript": "catalog:",
+        "vite-plus": "catalog:"
+    },
+    "files": [
+        "dist",
+        "templates"
+    ],
+    "publishConfig": {
+        "access": "public"
+    },
+    "packageManager": "yarn@4.17.1",
+    "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tochiResources/cep.git",
+        "directory": "packages/cli"
+    }
+}

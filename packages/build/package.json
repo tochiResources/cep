@@ -1,0 +1,74 @@
+{
+    "name": "@tochii/cep-build",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Internal: the CEP build toolkit. Published as part of @tochii/cep (`@tochii/cep/build/*` and the `cep-*` bins).",
+    "type": "module",
+    "license": "MIT",
+    "author": "T0chi",
+    "homepage": "https://cep.tochi.moe",
+    "bin": {
+        "cep-assets": "./dist/assets/cli.js",
+        "cep-config": "./dist/gen/cli.js",
+        "cep-dev": "./dist/dev/cli.js",
+        "cep-jsx": "./dist/jsx/cli.js",
+        "cep-lint-es3": "./dist/jsx/cli-lint.js",
+        "cep-manifest": "./dist/manifest/cli.js",
+        "cep-matrix": "./dist/matrix/cli.js",
+        "cep-modules": "./dist/modules/cli.js",
+        "cep-package": "./dist/package/cli.js",
+        "cep-release": "./dist/release/cli.js"
+    },
+    "dependencies": {
+        "@babel/core": "^8.1.9",
+        "@babel/parser": "^8.1.9",
+        "@babel/plugin-transform-member-expression-literals": "^8.1.5",
+        "@babel/plugin-transform-property-literals": "^8.1.5",
+        "@babel/plugin-transform-reserved-words": "^8.1.5",
+        "@babel/preset-env": "^8.1.5",
+        "@babel/preset-typescript": "^8.1.8",
+        "@babel/types": "^8.1.8",
+        "adm-zip": "^0.6.1",
+        "esbuild": "^0.28.2",
+        "postcss": "^8.5.35"
+    },
+    "devDependencies": {
+        "@deltabox/toolchain": "catalog:",
+        "@types/adm-zip": "^0.6.0",
+        "@types/node": "catalog:",
+        "@typescript/native-preview": "catalog:",
+        "tsx": "catalog:",
+        "vite-plus": "catalog:"
+    },
+    "files": [
+        "dist"
+    ],
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": "./dist/index.js",
+        "./assets": "./dist/assets/index.js",
+        "./config": "./dist/config.js",
+        "./gen": "./dist/gen/index.js",
+        "./jsx": "./dist/jsx/index.js",
+        "./jsxbin": "./dist/jsxbin/index.js",
+        "./manifest": "./dist/manifest/index.js",
+        "./matrix": "./dist/matrix/index.js",
+        "./modules": "./dist/modules/index.js",
+        "./css": "./dist/css/index.js",
+        "./dev": "./dist/dev/index.js",
+        "./package": "./dist/package/index.js",
+        "./project": "./dist/project/index.js",
+        "./release": "./dist/release/index.js",
+        "./types": "./dist/types/index.js",
+        "./package.json": "./package.json"
+    },
+    "packageManager": "yarn@4.17.1",
+    "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tochiResources/cep.git",
+        "directory": "packages/build"
+    }
+}

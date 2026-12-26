@@ -1,0 +1,33 @@
+{
+    "compilerOptions": {
+        "composite": false,
+        "paths": {
+            "@tochii/cep-template-default/host": [
+                "./templates/default/src/host/index.ts"
+            ],
+            "@tochii/cep-template-default/*": [
+                "./templates/default/src/*"
+            ],
+            "@tochii/cep-sdk/lib": [
+                "./packages/sdk/src/lib/index.ts"
+            ],
+            "@tochii/cep-sdk/*": [
+                "./packages/sdk/src/*"
+            ],
+            "@tochii/cep-sdk": [
+                "./packages/sdk/src/index.ts"
+            ],
+            "@tochii/cep-docs/*": [
+                "./docs/src/*"
+            ]
+        }
+    },
+    "references": [
+        {
+            "path": "./packages/cli/tsconfig.json"
+        },
+        {
+            "path": "./packages/sdk/tsconfig.json"
+        }
+    ]
+}

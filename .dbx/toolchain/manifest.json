@@ -1,0 +1,26 @@
+{
+    "versions": {
+        "dbx": "3.4.1",
+        "vscode": "3.4.1"
+    },
+    "files": [
+        ".github/workflows/changelog.yml",
+        ".github/workflows/ci.yml",
+        ".vite-hooks/commit-msg",
+        "commitlint.config.mjs",
+        "packages/cli/tsconfig.json",
+        "packages/sdk/tsconfig.json",
+        "packages/shared/tsconfig.json",
+        "tsconfig.json"
+    ],
+    "origins": {
+        ".github/workflows/changelog.yml": "adopted",
+        ".github/workflows/ci.yml": "adopted",
+        ".vite-hooks/commit-msg": "created",
+        "commitlint.config.mjs": "adopted",
+        "packages/cli/tsconfig.json": "adopted",
+        "packages/sdk/tsconfig.json": "adopted",
+        "packages/shared/tsconfig.json": "created",
+        "tsconfig.json": "adopted"
+    }
+}

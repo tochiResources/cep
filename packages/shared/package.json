@@ -1,0 +1,43 @@
+{
+    "name": "@tochii/cep-shared",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Internal: code shared across the @tochii/cep packages (host API, CSInterface wrapper, crypto, types). Bundled into @tochii/cep; not published.",
+    "type": "module",
+    "license": "MIT",
+    "author": "T0chi",
+    "homepage": "https://cep.tochi.moe",
+    "devDependencies": {
+        "@deltabox/toolchain": "catalog:",
+        "@types/node": "catalog:",
+        "types-for-adobe": "^7.2.6",
+        "typescript": "catalog:",
+        "vite-plus": "catalog:"
+    },
+    "files": [
+        "dist"
+    ],
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": "./dist/index.js",
+        "./crypto": "./dist/crypto/index.js",
+        "./crypto/node": "./dist/crypto/node.js",
+        "./csinterface": "./dist/csinterface/index.js",
+        "./csinterface/*": "./dist/csinterface/*.js",
+        "./global-names": "./dist/global-names.js",
+        "./notifications": "./dist/notifications.js",
+        "./sync-events": "./dist/sync-events.js",
+        "./types": "./dist/types/index.js",
+        "./types/*": "./dist/types/*.js",
+        "./package.json": "./package.json"
+    },
+    "packageManager": "yarn@4.17.1",
+    "engines": {
+        "node": "^22.18.0 || >=24.11.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tochiResources/cep.git",
+        "directory": "packages/shared"
+    }
+}

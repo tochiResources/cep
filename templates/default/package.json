@@ -1,0 +1,23 @@
+{
+    "name": "@tochii/cep-template-default",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "{{description}}",
+    "scripts": {
+        "dev": "vite",
+        "types": "cep-config types",
+        "build": "cep-config types && vite build && tsx scripts/build.ts",
+        "install:cep": "cep-config types && vite build && tsx scripts/build.ts --cep",
+        "typecheck": "tsc -p tsconfig.json --noEmit"
+    },
+    "dependencies": {
+        "@tochii/cep": "^0.1.0"
+    },
+    "devDependencies": {
+        "@types/node": "^22.20.8",
+        "tsx": "^4.23.16",
+        "typescript": "^7.0.2",
+        "vite": "^8.4.6"
+    }
+}

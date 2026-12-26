@@ -1,0 +1,32 @@
+{
+    "extends": "./tsconfig.default.json",
+    "include": [
+        "src",
+        "tests",
+        "vite.config.ts",
+        "../../package.json"
+    ],
+    "compilerOptions": {
+        "composite": false,
+        "paths": {
+            "@tochii/cep-template-default/host": [
+                "../../templates/default/src/host/index.ts"
+            ],
+            "@tochii/cep-template-default/*": [
+                "../../templates/default/src/*"
+            ],
+            "@tochii/cep-sdk/lib": [
+                "../sdk/src/lib/index.ts"
+            ],
+            "@tochii/cep-sdk/*": [
+                "../sdk/src/*"
+            ],
+            "@tochii/cep-sdk": [
+                "../sdk/src/index.ts"
+            ],
+            "@tochii/cep-docs/*": [
+                "../../docs/src/*"
+            ]
+        }
+    }
+}
