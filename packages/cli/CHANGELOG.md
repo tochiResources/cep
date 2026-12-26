@@ -1,8 +1,29 @@
 # Changelog
 
-## 0.1.8 (December 2026)
+## 0.1.9 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Bug fixes</summary>
+
+#### Cli
+- Ship template `.gitignore` files and skip `template.json` when scaffolding ([#aceabc7](https://github.com/tochiResources/cep/commit/aceabc7) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Documentation</summary>
+
+#### Cli
+- Add a `README.md` pointing to `@tochii/cep` ([#268f489](https://github.com/tochiResources/cep/commit/268f489) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<!-- release:end -->
+
+
+## 0.1.8 (December 2026)
 
 <details>
 <summary>Chores</summary>
@@ -11,9 +32,6 @@
 - Update `@deltabox/toolchain` to `^3.4.5` ([#6b161f4](https://github.com/tochiResources/cep/commit/6b161f4) by [T0chi](https://github.com/T0chi))
 
 </details>
-
-<!-- release:end -->
-
 
 ## 0.1.5 (December 2026)
 

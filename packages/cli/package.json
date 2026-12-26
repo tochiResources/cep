@@ -1,6 +1,6 @@
 {
     "name": "@tochii/create-cep",
-    "version": "0.1.8",
+    "version": "0.1.9",
     "description": "Scaffold a new After Effects CEP extension with @tochii/cep (`npm create @tochii/cep`).",
     "type": "module",
     "license": "MIT",

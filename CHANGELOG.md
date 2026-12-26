@@ -1,8 +1,57 @@
 # Changelog
 
-## 0.1.8 (December 2026)
+## 0.1.9 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Bug fixes</summary>
+
+#### Templates
+- Add `vite/client` types so CSS imports typecheck ([#18ff711](https://github.com/tochiResources/cep/commit/18ff711) by [T0chi](https://github.com/T0chi))
+
+#### Cli
+- Ship template `.gitignore` files and skip `template.json` when scaffolding ([#aceabc7](https://github.com/tochiResources/cep/commit/aceabc7) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Documentation</summary>
+
+#### Cli
+- Add a `README.md` pointing to `@tochii/cep` ([#268f489](https://github.com/tochiResources/cep/commit/268f489) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>CI</summary>
+
+#### Release
+- Publish all public workspaces with `yarn workspaces foreach` ([#3874cdd](https://github.com/tochiResources/cep/commit/3874cdd) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+- Add `keywords` to the root `package.json` ([#a21e546](https://github.com/tochiResources/cep/commit/a21e546) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.1.8 (December 2026)
 
 <details>
 <summary>Documentation</summary>
@@ -40,9 +89,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.1.7 (December 2026)
 
