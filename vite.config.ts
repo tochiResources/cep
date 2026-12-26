@@ -55,8 +55,6 @@ export default defineConfig({
                     license: 'MIT',
                     homepage: 'https://cep.tochi.moe',
                     repo: 'https://github.com/tochiResources/cep.git',
-                    description:
-                        'After Effects CEP extension framework: ExtendScript host API, typed panel client and build toolkit.',
                     nodeVersion: '22',
                     packageManager: 'yarn',
                     packageManagerVersion: '4.17.1',

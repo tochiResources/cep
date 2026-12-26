@@ -1,7 +1,7 @@
 {
     "name": "@tochii/cep",
     "version": "0.1.4",
-    "description": "After Effects CEP extension framework: ExtendScript host API, typed panel client and build toolkit.",
+    "description": "After Effects CEP Extension framework for building extensions using modern languages.",
     "license": "MIT",
     "author": "T0chi",
     "homepage": "https://cep.tochi.moe",
