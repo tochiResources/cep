@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { DEFAULT_FMT_IGNORE_PATTERNS } from '@deltabox/toolchain';
-import { dbx } from '@deltabox/toolchain/vite';
+import { dbx, viteFmt, viteLint } from '@deltabox/toolchain/vite';
 import { defineConfig } from 'vite-plus';
 
 const buildSrc = fileURLToPath(new URL('./packages/build/src', import.meta.url));
@@ -18,6 +18,27 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  * settings and the workspace `tsconfig.json` files. Formatting/linting are Ox
  * (Oxfmt/Oxlint) via `vp fmt` / `vp lint`.
  */
+/** Release `publish` step: pack each public package with Yarn, then publish it with npm (OIDC). */
+/**
+ * Publish every public workspace (`@tochii/cep`, then `@tochii/create-cep`) with
+ * provenance. `yarn npm publish` rewrites `workspace:`/`catalog:` ranges and, with
+ * no `npmAuthToken`, authenticates through npm trusted publishing (OIDC).
+ * Versions already on npm are skipped; a rejected direct publish is staged instead.
+ */
+const NPM_PUBLISH_COMMAND = `if [[ "$version" == *-* ]]; then
+  tag="\${version#*-}"; tag="\${tag%%.*}"
+else
+  tag="latest"
+fi
+publish() {
+  yarn workspaces foreach --all --no-private npm publish \\
+    --access public --provenance --tolerate-republish --tag "$tag" "$@"
+}
+if ! publish; then
+  echo "::warning::Direct publish failed; falling back to a staged publish."
+  publish --staged
+fi`;
+
 export default defineConfig({
     plugins: [
         dbx({
@@ -30,8 +51,6 @@ export default defineConfig({
                     license: 'MIT',
                     homepage: 'https://cep.tochi.moe',
                     repo: 'https://github.com/tochiResources/cep.git',
-                    description:
-                        'After Effects CEP extension framework: ExtendScript host API, typed panel client and build toolkit.',
                     nodeVersion: '22',
                     packageManager: 'yarn',
                     packageManagerVersion: '4.17.1',
@@ -39,18 +58,30 @@ export default defineConfig({
                 changelog: {
                     commitlint: {
                         scopes: [
-                            'core',
-                            'extension',
-                            'errors',
-                            'aebrew',
+                            // `@tochii/cep` areas
+                            'host',
+                            'panel',
+                            'runtime',
+                            'config',
+                            // workspaces
+                            'build',
+                            'sdk',
+                            'shared',
+                            'cli',
+                            'docs',
+                            'templates',
+                            // repo
                             'scripts',
                             'ci',
                             'release',
                             'deps',
+                            'deps-dev',
                         ],
                     },
                 },
                 ci: {
+                    // Pin `voidzero-dev/setup-vp` (Dependabot can't edit generated workflows).
+                    tokens: { setupVpVersion: 'v1.23.2' },
                     ci: {
                         // Run CI on pull requests targeting these branches.
                         pullRequestBranches: [
@@ -64,92 +95,121 @@ export default defineConfig({
                             'dependabot/**',
                         ],
                     },
-                    changelog: true,
+                    // Version bumps land on `dev`; `main` is the release branch.
+                    changelog: { branches: { main: 'main', dev: 'dev' } },
+                    release: {
+                        // dbx >= 3.4.5 publishes `dev` merges that arrive on `main` already
+                        // versioned (no empty release PR).
+                        publish: {
+                            // npm trusted publishing (OIDC): no token secret, with provenance.
+                            npm: {
+                                access: 'public',
+                                provenance: true,
+                                tokenSecret: '',
+                                // GitHub environment named in the npm trusted-publisher settings.
+                                environment: 'release',
+                                command: NPM_PUBLISH_COMMAND,
+                            },
+                            githubRelease: true,
+                        },
+                    },
+                    dependabot: {
+                        ecosystems: ['github-actions', 'npm'],
+                        groups: {
+                            'version-updates': {
+                                'applies-to': 'version-updates',
+                                patterns: ['*'],
+                            },
+                        },
+                        security: {
+                            vulnerabilities: { severity: 'all' },
+                            pr: { strategy: 'grouped' },
+                            workflow: true,
+                        },
+                    },
                 },
                 tsconfig: {
                     indent: 4,
                 },
-                fmt: {
-                    oxc: {
-                        tabWidth: 4,
-                        sortImports: {
-                            groups: [
-                                'builtin',
-                                'external',
-                                ['custom0', 'internal'],
-                                ['parent', 'sibling', 'index'],
-                            ],
-                            internalPattern: ['~/', '@/'],
-                            newlinesBetween: true,
-                            customGroups: [
-                                { groupName: 'custom0', elementNamePattern: ['@tochii/**'] },
-                            ],
-                        },
-                        sortPackageJson: false,
-                        ignorePatterns: [
-                            ...DEFAULT_FMT_IGNORE_PATTERNS,
-                            '**/release/**',
-                            '**/.generated/**',
-                            '**/generated/**',
-                            '**/conformance/golden/**',
-                            '**/extensions/**',
-                            '**/cep.types.gen.ts',
-                            '**/cep.types.d.ts',
-                            '**/.vitepress/cache/**',
-                            '**/.vitepress/dist/**',
-                            '*.json',
-                            'docs/*/*.json',
-                            'templates/*/*.json',
-                            '**/tsconfig*.json',
-                            '**/CHANGELOG.md',
-                        ],
-                    },
-                },
-                lint: {
-                    oxc: {
-                        ignorePatterns: [
-                            '**/node_modules/**',
-                            '**/dist/**',
-                            '**/release/**',
-                            '**/.generated/**',
-                            '**/generated/**',
-                            '**/conformance/golden/**',
-                            '**/extensions/**',
-                            '**/cep.types.gen.ts',
-                            '**/cep.types.d.ts',
-                            '**/.vitepress/cache/**',
-                            '**/.vitepress/dist/**',
-                            'packages/ae-plugin-common/build/**',
-                        ],
-                        rules: {
-                            'jsx-a11y/alt-text': 'off',
-                            'react/button-has-type': 'off',
-                            'jsx-a11y/click-events-have-key-events': 'off',
-                            'jsx-a11y/prefer-tag-over-role': 'warn',
-                            'jsx-a11y/label-has-associated-control': 'off',
-                            'typescript/no-empty-object-type': 'off',
-                            'no-useless-escape': 'off',
-                            'typescript/no-useless-empty-export': 'off',
-                            'unicorn/no-static-only-class': 'off',
-                            'no-constant-condition': 'off',
-                            'no-inner-declarations': 'off',
-                            'no-unused-vars': 'warn',
-                            'no-case-declarations': 'off',
-                            'react/exhaustive-deps': 'off',
-                            'oxc/no-accumulating-spread': 'off',
-                            'prefer-exponentiation-operator': 'off',
-                            'typescript/no-non-null-assertion': 'off',
-                            'unicorn/prefer-node-protocol': 'off',
-                            'prefer-template': 'off',
-                            'no-return-assign': 'off',
-                            eqeqeq: 'warn',
-                            'typescript/no-explicit-any': 'off',
-                        },
-                    },
-                },
             },
         }),
     ],
+    fmt: viteFmt({
+        oxc: {
+            tabWidth: 4,
+            sortImports: {
+                groups: [
+                    'builtin',
+                    'external',
+                    ['custom0', 'internal'],
+                    ['parent', 'sibling', 'index'],
+                ],
+                internalPattern: ['~/', '@/'],
+                newlinesBetween: true,
+                customGroups: [{ groupName: 'custom0', elementNamePattern: ['@tochii/**'] }],
+            },
+            sortPackageJson: false,
+            ignorePatterns: [
+                ...DEFAULT_FMT_IGNORE_PATTERNS,
+                '**/release/**',
+                '**/.generated/**',
+                '**/generated/**',
+                '**/conformance/golden/**',
+                '**/extensions/**',
+                '**/cep.types.gen.ts',
+                '**/cep.types.d.ts',
+                '**/.vitepress/cache/**',
+                '**/.vitepress/dist/**',
+                '*.json',
+                'docs/*/*.json',
+                'templates/*/*.json',
+                '**/tsconfig*.json',
+                '**/CHANGELOG.md',
+            ],
+        },
+    }),
+    lint: viteLint({
+        oxc: {
+            ignorePatterns: [
+                '**/node_modules/**',
+                '**/dist/**',
+                '**/release/**',
+                '**/.generated/**',
+                '**/generated/**',
+                '**/conformance/golden/**',
+                '**/extensions/**',
+                '**/cep.types.gen.ts',
+                '**/cep.types.d.ts',
+                '**/.vitepress/cache/**',
+                '**/.vitepress/dist/**',
+                'packages/ae-plugin-common/build/**',
+            ],
+            rules: {
+                'jsx-a11y/alt-text': 'off',
+                'react/button-has-type': 'off',
+                'jsx-a11y/click-events-have-key-events': 'off',
+                'jsx-a11y/prefer-tag-over-role': 'warn',
+                'jsx-a11y/label-has-associated-control': 'off',
+                'typescript/no-empty-object-type': 'off',
+                'no-useless-escape': 'off',
+                'typescript/no-useless-empty-export': 'off',
+                'unicorn/no-static-only-class': 'off',
+                'no-constant-condition': 'off',
+                'no-inner-declarations': 'off',
+                'no-unused-vars': 'warn',
+                'no-case-declarations': 'off',
+                'react/exhaustive-deps': 'off',
+                'oxc/no-accumulating-spread': 'off',
+                'prefer-exponentiation-operator': 'off',
+                'typescript/no-non-null-assertion': 'off',
+                'unicorn/prefer-node-protocol': 'off',
+                'prefer-template': 'off',
+                'no-return-assign': 'off',
+                eqeqeq: 'warn',
+                'typescript/no-explicit-any': 'off',
+            },
+        },
+    }),
     resolve: {
         tsconfigPaths: true,
         // Resolve the inlined `@tochii/cep-*` workspaces to source (tests/dev).

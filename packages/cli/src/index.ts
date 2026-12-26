@@ -34,7 +34,11 @@ const IGNORED = new Set([
     '.DS_Store',
     'cep.types.gen.ts',
     'cep.types.d.ts',
+    // Template metadata, read by `create-cep` itself.
+    'template.json',
 ]);
+/** npm and Yarn never pack `.gitignore` files, so templates ship them under this name. */
+const PACKED_DOTFILES: Record<string, string> = { _gitignore: '.gitignore' };
 const BINARY = /\.(png|jpe?g|gif|webp|ico|wav|mp3|ogg|ttf|otf|woff2?|aex|zip)$/i;
 
 /** Locate the templates folder (env override, packaged, then monorepo walk-up). */
@@ -76,7 +80,7 @@ function copyTemplate(from: string, to: string, vars: Record<string, string>): v
     for (const entry of readdirSync(from)) {
         if (IGNORED.has(entry)) continue;
         const src = join(from, entry);
-        const dest = join(to, entry);
+        const dest = join(to, PACKED_DOTFILES[entry] ?? entry);
         if (statSync(src).isDirectory()) {
             mkdirSync(dest, { recursive: true });
             copyTemplate(src, dest, vars);

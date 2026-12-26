@@ -1,8 +1,287 @@
 # Changelog
 
-## 0.1.1 (December 2026)
+## 0.1.9 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Bug fixes</summary>
+
+#### Templates
+- Add `vite/client` types so CSS imports typecheck ([#18ff711](https://github.com/tochiResources/cep/commit/18ff711) by [T0chi](https://github.com/T0chi))
+
+#### Cli
+- Ship template `.gitignore` files and skip `template.json` when scaffolding ([#aceabc7](https://github.com/tochiResources/cep/commit/aceabc7) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Documentation</summary>
+
+#### Cli
+- Add a `README.md` pointing to `@tochii/cep` ([#268f489](https://github.com/tochiResources/cep/commit/268f489) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>CI</summary>
+
+#### Release
+- Publish all public workspaces with `yarn workspaces foreach` ([#3874cdd](https://github.com/tochiResources/cep/commit/3874cdd) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+- Add `keywords` to the root `package.json` ([#a21e546](https://github.com/tochiResources/cep/commit/a21e546) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.1.8 (December 2026)
+
+<details>
+<summary>Documentation</summary>
+
+- Remove the Packages section from `README.md` ([#8371143](https://github.com/tochiResources/cep/commit/8371143) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>CI</summary>
+
+#### Release
+- Return to the managed release flow from `dbx` 3.4.5 ([#a1f3410](https://github.com/tochiResources/cep/commit/a1f3410) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+#### Deps
+- Update `@deltabox/toolchain` to `^3.4.5` ([#6b161f4](https://github.com/tochiResources/cep/commit/6b161f4) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Updated
+- `@tochii/cep`
+  - `@deltabox/toolchain` `^3.4.3` → `^3.4.5`
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.1.7 (December 2026)
+
+<details>
+<summary>CI</summary>
+
+- Pin `voidzero-dev/setup-vp` to `v1.23.2` ([#8e3eb2d](https://github.com/tochiResources/cep/commit/8e3eb2d) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+#### Deps
+- Update `node-gyp` to 13.2.0 so `tar` resolves to 8.x ([#c026269](https://github.com/tochiResources/cep/commit/c026269) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.1.6 (December 2026)
+
+<details>
+<summary>Chores</summary>
+
+#### Deps
+<ul>
+<li>
+<details>
+<summary>Bump the security-updates group across 1 directory with 5 updates ([#6](https://github.com/tochiResources/cep/issues/6)) (<a href="https://github.com/tochiResources/cep/commit/43ab66e72cd6414dec313e3f4d1f80657710e3ad">#43ab66e</a> by <a href="https://github.com/apps/dependabot">dependabot[bot]</a>)</summary>
+
+- Bumps the security-updates group with 5 updates in the / directory:
+
+| Package | From | To |
+| --- | --- | --- |
+| [es-toolkit](https://github.com/toss/es-toolkit) | `1.52.0` | `1.54.0` |
+| [fast-uri](https://github.com/fastify/fast-uri) | `3.1.8` | `3.1.9` |
+| [semver](https://github.com/npm/node-semver) | `7.8.5` | `7.8.6` |
+| [tar](https://github.com/isaacs/node-tar) | `7.5.22` | `7.5.24` |
+| [undici](https://github.com/nodejs/undici) | `8.11.2` | `8.14.1` |
+
+- Updates `es-toolkit` from 1.52.0 to 1.54.0
+- [Release notes](https://github.com/toss/es-toolkit/releases)
+- [Changelog](https://github.com/toss/es-toolkit/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/toss/es-toolkit/compare/v1.52.0...v1.54.0)
+- Updates `fast-uri` from 3.1.8 to 3.1.9
+- [Release notes](https://github.com/fastify/fast-uri/releases)
+- [Commits](https://github.com/fastify/fast-uri/compare/v3.1.8...v3.1.9)
+- Updates `semver` from 7.8.5 to 7.8.6
+- [Release notes](https://github.com/npm/node-semver/releases)
+- [Changelog](https://github.com/npm/node-semver/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/npm/node-semver/compare/v7.8.5...v7.8.6)
+- Updates `tar` from 7.5.22 to 7.5.24
+- [Release notes](https://github.com/isaacs/node-tar/releases)
+- [Changelog](https://github.com/isaacs/node-tar/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/isaacs/node-tar/compare/v7.5.22...v7.5.24)
+- Updates `undici` from 8.11.2 to 8.14.1
+- [Release notes](https://github.com/nodejs/undici/releases)
+- [Commits](https://github.com/nodejs/undici/compare/v8.11.2...v8.14.1)
+- --- updated-dependencies:
+- dependency-name: es-toolkit dependency-version: 1.54.0 dependency-type: indirect dependency-group: security-updates
+- dependency-name: fast-uri dependency-version: 3.1.9 dependency-type: indirect dependency-group: security-updates
+- dependency-name: semver dependency-version: 7.8.6 dependency-type: indirect dependency-group: security-updates
+- dependency-name: tar dependency-version: 7.5.24 dependency-type: indirect dependency-group: security-updates
+- dependency-name: undici dependency-version: 8.14.1 dependency-type: indirect dependency-group: security-updates ...
+- **Signed-off-by:** dependabot[bot] <support@github.com>
+- **Co-authored-by:** dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+</details>
+</li>
+</ul>
+
+</details>
+
+### New contributors
+- [dependabot[bot]](https://github.com/apps/dependabot)
+  - Bump the security-updates group across 1 directory with 5 updates ([#6](https://github.com/tochiResources/cep/issues/6)) ([#43ab66e](https://github.com/tochiResources/cep/commit/43ab66e))
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.1.5 (December 2026)
+
+<details>
+<summary>Documentation</summary>
+
+- Align the build and sdk rows in the package exports table ([#08a48a4](https://github.com/tochiResources/cep/commit/08a48a4) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+- Declare oxc `fmt`/`lint` at the top level with `viteFmt`/`viteLint` ([#df76747](https://github.com/tochiResources/cep/commit/df76747) by [T0chi](https://github.com/T0chi))
+- Update description ([#3028458](https://github.com/tochiResources/cep/commit/3028458) by [T0chi](https://github.com/T0chi))
+- Update `README.md` ([#393f2a3](https://github.com/tochiResources/cep/commit/393f2a3) by [T0chi](https://github.com/T0chi))
+
+#### Deps
+- Update `@deltabox/toolchain` to `^3.4.3` and `vite-plus` to `^1.12.0` ([#55ec265](https://github.com/tochiResources/cep/commit/55ec265) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Updated
+- `@tochii/cep`
+  - `@deltabox/toolchain` `^3.4.1` → `^3.4.3`
+  - `resolutions:vite` `npm:@voidzero-dev/vite-plus-core@8.4.2000` → `npm:@voidzero-dev/vite-plus-core@8.4.5000`
+  - `vite-plus` `~1.10.0` → `^1.12.0`
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.1.4 (December 2026)
+
+<details>
+<summary>CI</summary>
+
+#### Release
+- Publish on pushes to `main` with a staged `npm` fallback ([#1585bb9](https://github.com/tochiResources/cep/commit/1585bb9) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.1.3 (December 2026)
+
+<details>
+<summary>Chores</summary>
+
+#### Ci
+- Replace the commitlint scopes with this repo's areas ([#5ef1deb](https://github.com/tochiResources/cep/commit/5ef1deb) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.1.2 (December 2026)
+
+<details>
+<summary>CI</summary>
+
+- Enable the managed `release` workflow and Dependabot ([#16790dc](https://github.com/tochiResources/cep/commit/16790dc) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.1.1 (December 2026)
 
 <details>
 <summary>Chores</summary>
@@ -10,5 +289,3 @@
 - Initial commit of the `@tochii/cep` monorepo ([#aa09282](https://github.com/tochiResources/cep/commit/aa09282) by [T0chi](https://github.com/T0chi))
 
 </details>
-
-<!-- release:end -->
