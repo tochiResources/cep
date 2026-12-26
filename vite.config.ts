@@ -102,18 +102,8 @@ export default defineConfig({
                     // Version bumps land on `dev`; `main` is the release branch.
                     changelog: { branches: { main: 'main', dev: 'dev' } },
                     release: {
-                        // Release straight from pushes to `main` (no release PR): the
-                        // version bump already happened on `dev`.
-                        extra: {
-                            permissions: { contents: 'write', 'id-token': 'write' },
-                        },
-                        // An `undefined` entry drops the generated release-PR job.
-                        jobs: { 'create-release-pr': undefined as never },
-                        jobOverrides: {
-                            publish: {
-                                if: "github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
-                            },
-                        },
+                        // dbx >= 3.4.5 publishes `dev` merges that arrive on `main` already
+                        // versioned (no empty release PR).
                         publish: {
                             // npm trusted publishing (OIDC): no token secret, with provenance.
                             npm: {
