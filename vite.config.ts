@@ -84,6 +84,8 @@ export default defineConfig({
                     },
                 },
                 ci: {
+                    // Pin `voidzero-dev/setup-vp` (Dependabot can't edit generated workflows).
+                    tokens: { setupVpVersion: 'v1.23.2' },
                     ci: {
                         // Run CI on pull requests targeting these branches.
                         pullRequestBranches: [
