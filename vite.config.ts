@@ -18,6 +18,26 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  * settings and the workspace `tsconfig.json` files. Formatting/linting are Ox
  * (Oxfmt/Oxlint) via `vp fmt` / `vp lint`.
  */
+/** Release `publish` step: pack each public package with Yarn, then publish it with npm (OIDC). */
+const NPM_PUBLISH_COMMAND = `if [[ "$version" == *-* ]]; then
+  tag="\${version#*-}"; tag="\${tag%%.*}"
+else
+  tag="latest"
+fi
+npm install -g npm@^11.5.1
+out="$RUNNER_TEMP/npm-publish"
+mkdir -p "$out"
+for dir in . packages/cli; do
+  pkg="$(cd "$dir" && node -p "require('./package.json').name")"
+  if npm view "$pkg@$version" version >/dev/null 2>&1; then
+    echo "$pkg@$version is already published; skipping."
+    continue
+  fi
+  tarball="$out/$(echo "$pkg" | tr -d '@' | tr '/' '-').tgz"
+  (cd "$dir" && yarn pack --out "$tarball")
+  npm publish "$tarball" --access public --provenance --tag "$tag"
+done`;
+
 export default defineConfig({
     plugins: [
         dbx({
@@ -64,7 +84,39 @@ export default defineConfig({
                             'dependabot/**',
                         ],
                     },
-                    changelog: true,
+                    // Version bumps land on `dev`; `main` is the release branch.
+                    changelog: { branches: { main: 'main', dev: 'dev' } },
+                    release: {
+                        publish: {
+                            // npm trusted publishing (OIDC): no token secret, with provenance.
+                            npm: {
+                                access: 'public',
+                                provenance: true,
+                                tokenSecret: '',
+                                // GitHub environment named in the npm trusted-publisher settings.
+                                environment: 'release',
+                                // Publishes both public packages (versions move in lockstep).
+                                // `yarn pack` rewrites `workspace:`/`catalog:` ranges, and
+                                // trusted publishing needs npm >= 11.5.1 (Node 22 ships 10).
+                                command: NPM_PUBLISH_COMMAND,
+                            },
+                            githubRelease: true,
+                        },
+                    },
+                    dependabot: {
+                        ecosystems: ['github-actions', 'npm'],
+                        groups: {
+                            'version-updates': {
+                                'applies-to': 'version-updates',
+                                patterns: ['*'],
+                            },
+                        },
+                        security: {
+                            vulnerabilities: { severity: 'all' },
+                            pr: { strategy: 'grouped' },
+                            workflow: true,
+                        },
+                    },
                 },
                 tsconfig: {
                     indent: 4,

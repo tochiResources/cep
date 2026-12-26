@@ -4,8 +4,11 @@
         "vscode": "3.4.1"
     },
     "files": [
+        ".github/dependabot.yml",
         ".github/workflows/changelog.yml",
         ".github/workflows/ci.yml",
+        ".github/workflows/dependabot-security.yml",
+        ".github/workflows/release.yml",
         ".vite-hooks/commit-msg",
         "commitlint.config.mjs",
         "packages/cli/tsconfig.json",
@@ -14,8 +17,11 @@
         "tsconfig.json"
     ],
     "origins": {
+        ".github/dependabot.yml": "created",
         ".github/workflows/changelog.yml": "adopted",
         ".github/workflows/ci.yml": "adopted",
+        ".github/workflows/dependabot-security.yml": "created",
+        ".github/workflows/release.yml": "created",
         ".vite-hooks/commit-msg": "created",
         "commitlint.config.mjs": "adopted",
         "packages/cli/tsconfig.json": "adopted",
