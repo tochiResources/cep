@@ -1,8 +1,63 @@
 # Changelog
 
-## 0.1.9 (December 2026)
+## 0.2.0 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>New features</summary>
+
+#### Build
+- Ship the `cep-install` bin ([#5927594](https://github.com/tochiResources/cep/commit/5927594) by [T0chi](https://github.com/T0chi))
+
+#### Runtime
+- Export `runtime/sync/ws` with an optional `ws` peer dependency ([#53ca4ab](https://github.com/tochiResources/cep/commit/53ca4ab) by [T0chi](https://github.com/T0chi))
+
+#### Panel
+- Add `dispatchName` and `createError` options and export `BridgeError` ([#b9fec77](https://github.com/tochiResources/cep/commit/b9fec77) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Bug fixes</summary>
+
+#### Build
+- Default `cep-dev --scope` to `local` and reject unknown scopes ([#1643e0b](https://github.com/tochiResources/cep/commit/1643e0b) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Documentation</summary>
+
+- Rewrite the guide and reference for the current API ([#8a17546](https://github.com/tochiResources/cep/commit/8a17546) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+- Remove a stale release comment from `vite.config.ts` ([#55326fd](https://github.com/tochiResources/cep/commit/55326fd) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Updated
+- `@tochii/cep`
+  - `ws` `^8.23.4` → `^8.0.0`
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.1.9 (December 2026)
 
 <details>
 <summary>Bug fixes</summary>
@@ -47,9 +102,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.1.8 (December 2026)
 

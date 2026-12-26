@@ -1,6 +1,6 @@
 {
     "name": "@tochii/cep",
-    "version": "0.1.9",
+    "version": "0.2.0",
     "description": "After Effects CEP Extension framework for building extensions using modern languages.",
     "keywords": [
         "after-effects",

@@ -1,8 +1,20 @@
 # Changelog
 
-## 0.1.5 (December 2026)
+## 0.2.0 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Documentation</summary>
+
+- Rewrite the guide and reference for the current API ([#8a17546](https://github.com/tochiResources/cep/commit/8a17546) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<!-- release:end -->
+
+
+## 0.1.5 (December 2026)
 
 <details>
 <summary>Documentation</summary>
@@ -10,9 +22,6 @@
 - Align the build and sdk rows in the package exports table ([#08a48a4](https://github.com/tochiResources/cep/commit/08a48a4) by [T0chi](https://github.com/T0chi))
 
 </details>
-
-<!-- release:end -->
-
 
 ## 0.1.1 (December 2026)
 
