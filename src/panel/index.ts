@@ -19,12 +19,16 @@ import type { BridgeResponse } from '@tochii/cep-shared/types/bridge';
 import type { CryptoConfig } from '@tochii/cep-shared/types/crypto';
 import type { CustomNotificationMap } from '@tochii/cep-shared/types/notifications';
 import type {
+    PanelBridgeErrorDetails,
     PanelClient,
     PanelClientOptions,
     PanelEvalScript,
 } from '@tochii/cep-shared/types/panel';
 
 import { BridgeError } from './bridge-error.js';
+
+export { BridgeError } from './bridge-error.js';
+export type { BridgeErrorOptions } from './bridge-error.js';
 
 export type { RowBatch, StreamBatch } from '@tochii/cep-shared/types/bridge';
 export type { HeadlessStatus } from '@tochii/cep-shared/types/headless';
@@ -35,14 +39,19 @@ export type {
     NotificationPayload,
 } from '@tochii/cep-shared/types/notifications';
 export type {
+    PanelBridgeErrorDetails,
     PanelClient,
     PanelClientOptions,
     PanelEvalScript,
 } from '@tochii/cep-shared/types/panel';
 
-function buildScript(event: string, payload: unknown): string {
+function buildScript(dispatchName: string, event: string, payload: unknown): string {
     const payloadJson = payload === undefined ? '' : JSON.stringify(payload);
-    return `${DEFAULT_DISPATCH_NAME}(${JSON.stringify(event)}, ${JSON.stringify(payloadJson)})`;
+    return `${dispatchName}(${JSON.stringify(event)}, ${JSON.stringify(payloadJson)})`;
+}
+
+function defaultCreateError(message: string, details: PanelBridgeErrorDetails): Error {
+    return new BridgeError(message, { code: 'bridge_failed', context: details });
 }
 
 /** Parse a host event payload, decrypting it first when a key is configured. */
@@ -90,16 +99,18 @@ export function createPanelClient<
     const evaluate: PanelEvalScript = options.evalScript;
     const customEvents = Object.keys(resolveCustomEvents(options.customEvents));
     const crypto = options.crypto;
+    const dispatchName = options.dispatchName ?? DEFAULT_DISPATCH_NAME;
+    const createError = options.createError ?? defaultCreateError;
 
     async function dispatch<T = unknown>(
         event: string,
         payload?: unknown
     ): Promise<BridgeResponse<T>> {
-        const raw = await evaluate(buildScript(event, payload));
+        const raw = await evaluate(buildScript(dispatchName, event, payload));
         if (raw === undefined || raw === null || raw === '') {
-            throw new BridgeError(`Bridge returned nothing for "${event}"`, {
-                code: 'bridge_failed',
-                context: { event, reason: 'no_response' },
+            throw createError(`Bridge returned nothing for "${event}"`, {
+                event,
+                reason: 'no_response',
             });
         }
         try {
@@ -108,9 +119,10 @@ export function createPanelClient<
             // `evalScript` can return a non-JSON error string (e.g. when the host
             // script threw before installing the bridge) — surface it as a
             // BridgeError rather than a raw SyntaxError.
-            throw new BridgeError(`Bridge returned an invalid response for "${event}"`, {
-                code: 'bridge_failed',
-                context: { event, reason: 'invalid_response', response: String(raw).slice(0, 200) },
+            throw createError(`Bridge returned an invalid response for "${event}"`, {
+                event,
+                reason: 'invalid_response',
+                response: String(raw).slice(0, 200),
             });
         }
     }
@@ -118,9 +130,9 @@ export function createPanelClient<
     async function call<T = unknown>(event: string, payload?: unknown): Promise<T> {
         const response = await dispatch<T>(event, payload);
         if (!response.ok) {
-            throw new BridgeError(response.error?.message ?? `Bridge error for "${event}"`, {
-                code: 'bridge_failed',
-                context: { event, reason: response.error?.code ?? 'unknown' },
+            throw createError(response.error?.message ?? `Bridge error for "${event}"`, {
+                event,
+                reason: response.error?.code ?? 'unknown',
             });
         }
         return response.data as T;
