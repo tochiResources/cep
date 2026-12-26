@@ -1,6 +1,6 @@
 {
     "name": "@tochii/cep-sdk",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "private": true,
     "description": "Internal: the generic, extendable After Effects host SDK. Published as `@tochii/cep/sdk`.",
     "type": "module",
