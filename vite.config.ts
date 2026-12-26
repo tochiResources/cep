@@ -287,6 +287,7 @@ export default defineConfig({
             'bin/cep-assets': 'src/bin/cep-assets.ts',
             'bin/cep-config': 'src/bin/cep-config.ts',
             'bin/cep-dev': 'src/bin/cep-dev.ts',
+            'bin/cep-install': 'src/bin/cep-install.ts',
             'bin/cep-jsx': 'src/bin/cep-jsx.ts',
             'bin/cep-lint-es3': 'src/bin/cep-lint-es3.ts',
             'bin/cep-manifest': 'src/bin/cep-manifest.ts',

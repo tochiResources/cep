@@ -100,6 +100,7 @@
         "cep-assets": "./dist/bin/cep-assets.js",
         "cep-config": "./dist/bin/cep-config.js",
         "cep-dev": "./dist/bin/cep-dev.js",
+        "cep-install": "./dist/bin/cep-install.js",
         "cep-jsx": "./dist/bin/cep-jsx.js",
         "cep-lint-es3": "./dist/bin/cep-lint-es3.js",
         "cep-manifest": "./dist/bin/cep-manifest.js",
