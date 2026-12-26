@@ -20,23 +20,36 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  */
 /**
  * Publish every public workspace (`@tochii/cep`, then `@tochii/create-cep`) with
- * provenance. `yarn npm publish` rewrites `workspace:`/`catalog:` ranges and, with
- * no `npmAuthToken`, authenticates through npm trusted publishing (OIDC).
- * Versions already on npm are skipped; a rejected direct publish is staged instead.
+ * provenance. Each one is packed with Yarn (which rewrites `workspace:`/`catalog:`
+ * ranges) and published with npm, which reads the README from the tarball so it
+ * shows on npmjs.com (`yarn npm publish` doesn't send it). npm authenticates
+ * through trusted publishing (OIDC). Versions already on npm are skipped; a
+ * rejected direct publish is staged instead.
  */
 const NPM_PUBLISH_COMMAND = `if [[ "$version" == *-* ]]; then
   tag="\${version#*-}"; tag="\${tag%%.*}"
 else
   tag="latest"
 fi
-publish() {
-  yarn workspaces foreach --all --no-private npm publish \\
-    --access public --provenance --tolerate-republish --tag "$tag" "$@"
-}
-if ! publish; then
-  echo "::warning::Direct publish failed; falling back to a staged publish."
-  publish --staged
-fi`;
+npm install -g npm@^11.15.1
+packs="\${RUNNER_TEMP:-/tmp}/npm-packs"
+mkdir -p "$packs"
+for location in $(yarn workspaces list --no-private --json | sed -E 's/.*"location":"([^"]*)".*/\\1/'); do
+  name="$(node -p "require('./$location/package.json').name")"
+  pkg_version="$(node -p "require('./$location/package.json').version")"
+  if npm view "$name@$pkg_version" version >/dev/null 2>&1; then
+    echo "$name@$pkg_version is already published; skipping."
+    continue
+  fi
+  tarball="$packs/\${name//\\//-}-$pkg_version.tgz"
+  yarn workspace "$name" pack --out "$tarball"
+  if npm publish "$tarball" --access public --provenance --tag "$tag"; then
+    echo "Published $name@$pkg_version to npm."
+  else
+    echo "::warning::Direct publish of $name failed; falling back to a staged publish."
+    npm stage publish "$tarball" --access public --tag "$tag"
+  fi
+done`;
 
 export default defineConfig({
     plugins: [
