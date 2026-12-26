@@ -24,7 +24,7 @@ const NPM_PUBLISH_COMMAND = `if [[ "$version" == *-* ]]; then
 else
   tag="latest"
 fi
-npm install -g npm@^11.5.1
+npm install -g npm@^11.15.1
 out="$RUNNER_TEMP/npm-publish"
 mkdir -p "$out"
 for dir in . packages/cli; do
@@ -35,7 +35,12 @@ for dir in . packages/cli; do
   fi
   tarball="$out/$(echo "$pkg" | tr -d '@' | tr '/' '-').tgz"
   (cd "$dir" && yarn pack --out "$tarball")
-  npm publish "$tarball" --access public --provenance --tag "$tag"
+  if npm publish "$tarball" --access public --provenance --tag "$tag"; then
+    echo "Published $pkg@$version to npm."
+  else
+    echo "::warning::Direct publish of $pkg failed; falling back to a staged publish."
+    npm stage publish "$tarball" --access public --provenance --tag "$tag"
+  fi
 done`;
 
 export default defineConfig({
@@ -97,6 +102,18 @@ export default defineConfig({
                     // Version bumps land on `dev`; `main` is the release branch.
                     changelog: { branches: { main: 'main', dev: 'dev' } },
                     release: {
+                        // Release straight from pushes to `main` (no release PR): the
+                        // version bump already happened on `dev`.
+                        extra: {
+                            permissions: { contents: 'write', 'id-token': 'write' },
+                        },
+                        // An `undefined` entry drops the generated release-PR job.
+                        jobs: { 'create-release-pr': undefined as never },
+                        jobOverrides: {
+                            publish: {
+                                if: "github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
+                            },
+                        },
                         publish: {
                             // npm trusted publishing (OIDC): no token secret, with provenance.
                             npm: {
@@ -107,7 +124,7 @@ export default defineConfig({
                                 environment: 'release',
                                 // Publishes both public packages (versions move in lockstep).
                                 // `yarn pack` rewrites `workspace:`/`catalog:` ranges, and
-                                // trusted publishing needs npm >= 11.5.1 (Node 22 ships 10).
+                                // trusted + staged publishing need npm >= 11.15.1 (Node 22 ships 10).
                                 command: NPM_PUBLISH_COMMAND,
                             },
                             githubRelease: true,

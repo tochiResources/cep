@@ -6,51 +6,15 @@ on:
   workflow_dispatch: null
 permissions:
   contents: write
-  pull-requests: write
   id-token: write
 concurrency:
   group: release
   cancel-in-progress: false
 jobs:
-  create-release-pr:
-    runs-on: ubuntu-latest
-    if: "(github.event_name == 'push' || github.event_name == 'workflow_dispatch') && !startsWith(github.event.head_commit.message, 'chore: version packages ') && !startsWith(github.event.head_commit.message, 'release: ')"
-    env:
-      GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          token: "${{ secrets.GITHUB_TOKEN }}"
-      - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.22.0
-        with:
-          node-version: "22"
-          cache: true
-      - name: Open release PR
-        env:
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        run: |-
-          set -euo pipefail
-          version="$(node -p "require('./package.json').version")"
-          branch="release/$version"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            echo "Release PR already open for $version."; exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git add -A
-          git commit -m "chore: version packages ($version)" || true
-          git push origin "$branch"
-          notes="$(yarn dbx changelog --release-body "$version")"
-          [ -n "$notes" ] || notes="Release $version"
-          gh pr create --base main --head "$branch" --title "release: $version" --body "$notes"
   publish:
     name: publish
     runs-on: ubuntu-latest
-    if: "github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'chore: version packages') || contains(github.event.head_commit.message, 'release:')"
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     environment: release
     steps:
       - name: Checkout
@@ -96,7 +60,7 @@ jobs:
           else
             tag="latest"
           fi
-          npm install -g npm@^11.5.1
+          npm install -g npm@^11.15.1
           out="$RUNNER_TEMP/npm-publish"
           mkdir -p "$out"
           for dir in . packages/cli; do
@@ -107,7 +71,12 @@ jobs:
             fi
             tarball="$out/$(echo "$pkg" | tr -d '@' | tr '/' '-').tgz"
             (cd "$dir" && yarn pack --out "$tarball")
-            npm publish "$tarball" --access public --provenance --tag "$tag"
+            if npm publish "$tarball" --access public --provenance --tag "$tag"; then
+              echo "Published $pkg@$version to npm."
+            else
+              echo "::warning::Direct publish of $pkg failed; falling back to a staged publish."
+              npm stage publish "$tarball" --access public --provenance --tag "$tag"
+            fi
           done
       - name: Create the GitHub Release
         env:
