@@ -2441,10 +2441,16 @@ __metadata:
     typescript: "catalog:"
     vite-plus: "catalog:"
     ws: "npm:^8.23.4"
+  peerDependencies:
+    ws: ^8.0.0
+  peerDependenciesMeta:
+    ws:
+      optional: true
   bin:
     cep-assets: ./dist/bin/cep-assets.js
     cep-config: ./dist/bin/cep-config.js
     cep-dev: ./dist/bin/cep-dev.js
+    cep-install: ./dist/bin/cep-install.js
     cep-jsx: ./dist/bin/cep-jsx.js
     cep-lint-es3: ./dist/bin/cep-lint-es3.js
     cep-manifest: ./dist/bin/cep-manifest.js

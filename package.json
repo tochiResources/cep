@@ -63,6 +63,14 @@
         "postcss": "^8.5.35",
         "types-for-adobe": "^7.2.6"
     },
+    "peerDependencies": {
+        "ws": "^8.0.0"
+    },
+    "peerDependenciesMeta": {
+        "ws": {
+            "optional": true
+        }
+    },
     "devDependencies": {
         "@commitlint/cli": "^21.3.0",
         "@commitlint/config-conventional": "^21.3.0",
@@ -132,6 +140,7 @@
         "./runtime/patches": "./dist/runtime/patches.js",
         "./runtime/log": "./dist/runtime/log.js",
         "./runtime/sync": "./dist/runtime/sync/index.js",
+        "./runtime/sync/ws": "./dist/runtime/sync/ws.js",
         "./delegate": "./dist/delegate/index.js",
         "./delegate/worker": "./dist/delegate/worker.js",
         "./package.json": "./package.json"
