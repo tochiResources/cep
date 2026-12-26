@@ -19,29 +19,25 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  * (Oxfmt/Oxlint) via `vp fmt` / `vp lint`.
  */
 /** Release `publish` step: pack each public package with Yarn, then publish it with npm (OIDC). */
+/**
+ * Publish every public workspace (`@tochii/cep`, then `@tochii/create-cep`) with
+ * provenance. `yarn npm publish` rewrites `workspace:`/`catalog:` ranges and, with
+ * no `npmAuthToken`, authenticates through npm trusted publishing (OIDC).
+ * Versions already on npm are skipped; a rejected direct publish is staged instead.
+ */
 const NPM_PUBLISH_COMMAND = `if [[ "$version" == *-* ]]; then
   tag="\${version#*-}"; tag="\${tag%%.*}"
 else
   tag="latest"
 fi
-npm install -g npm@^11.15.1
-out="$RUNNER_TEMP/npm-publish"
-mkdir -p "$out"
-for dir in . packages/cli; do
-  pkg="$(cd "$dir" && node -p "require('./package.json').name")"
-  if npm view "$pkg@$version" version >/dev/null 2>&1; then
-    echo "$pkg@$version is already published; skipping."
-    continue
-  fi
-  tarball="$out/$(echo "$pkg" | tr -d '@' | tr '/' '-').tgz"
-  (cd "$dir" && yarn pack --out "$tarball")
-  if npm publish "$tarball" --access public --provenance --tag "$tag"; then
-    echo "Published $pkg@$version to npm."
-  else
-    echo "::warning::Direct publish of $pkg failed; falling back to a staged publish."
-    npm stage publish "$tarball" --access public --provenance --tag "$tag"
-  fi
-done`;
+publish() {
+  yarn workspaces foreach --all --no-private npm publish \\
+    --access public --provenance --tolerate-republish --tag "$tag" "$@"
+}
+if ! publish; then
+  echo "::warning::Direct publish failed; falling back to a staged publish."
+  publish --staged
+fi`;
 
 export default defineConfig({
     plugins: [
@@ -112,9 +108,6 @@ export default defineConfig({
                                 tokenSecret: '',
                                 // GitHub environment named in the npm trusted-publisher settings.
                                 environment: 'release',
-                                // Publishes both public packages (versions move in lockstep).
-                                // `yarn pack` rewrites `workspace:`/`catalog:` ranges, and
-                                // trusted + staged publishing need npm >= 11.15.1 (Node 22 ships 10).
                                 command: NPM_PUBLISH_COMMAND,
                             },
                             githubRelease: true,

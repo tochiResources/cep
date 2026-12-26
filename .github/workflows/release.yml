@@ -115,24 +115,14 @@ jobs:
           else
             tag="latest"
           fi
-          npm install -g npm@^11.15.1
-          out="$RUNNER_TEMP/npm-publish"
-          mkdir -p "$out"
-          for dir in . packages/cli; do
-            pkg="$(cd "$dir" && node -p "require('./package.json').name")"
-            if npm view "$pkg@$version" version >/dev/null 2>&1; then
-              echo "$pkg@$version is already published; skipping."
-              continue
-            fi
-            tarball="$out/$(echo "$pkg" | tr -d '@' | tr '/' '-').tgz"
-            (cd "$dir" && yarn pack --out "$tarball")
-            if npm publish "$tarball" --access public --provenance --tag "$tag"; then
-              echo "Published $pkg@$version to npm."
-            else
-              echo "::warning::Direct publish of $pkg failed; falling back to a staged publish."
-              npm stage publish "$tarball" --access public --provenance --tag "$tag"
-            fi
-          done
+          publish() {
+            yarn workspaces foreach --all --no-private npm publish \
+              --access public --provenance --tolerate-republish --tag "$tag" "$@"
+          }
+          if ! publish; then
+            echo "::warning::Direct publish failed; falling back to a staged publish."
+            publish --staged
+          fi
       - name: Create the GitHub Release
         env:
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
