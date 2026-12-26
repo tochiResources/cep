@@ -1,8 +1,30 @@
 # Changelog
 
-## 0.2.0 (December 2026)
+## 0.2.1 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Chores</summary>
+
+- Add `docs/.vitepress/cache` to gitignore ([#8e34260](https://github.com/tochiResources/cep/commit/8e34260) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.2.0 (December 2026)
 
 <details>
 <summary>New features</summary>
@@ -53,9 +75,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.1.9 (December 2026)
 
