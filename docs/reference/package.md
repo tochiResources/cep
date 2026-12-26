@@ -12,9 +12,9 @@ subpath is a separate entry, so bundlers only include what you import.
 | `@tochii/cep/csinterface` | The CEP runtime: `CSInterface`, `evalScript`/`evalScriptPromise`, CSEvents, fs, menus, theme, `isCepAvailable`.                                                        |
 | `@tochii/cep/crypto`      | Transport encryption (ES3-safe core).                                                                                                                                  |
 | `@tochii/cep/crypto/node` | The `node:crypto` provider (panel/Node only).                                                                                                                          |
-| `@tochii/cep/build`       | The whole build toolkit (Node only): CSS pipeline, ExtendScript bundler, manifest, JSXBIN, packaging, release. |
-| `@tochii/cep/build/*`     | One toolkit area each: `assets`, `config`, `css`, `dev`, `gen`, `jsx`, `jsxbin`, `manifest`, `matrix`, `modules`, `package`, `project`, `release`, `types`. |
-| `@tochii/cep/sdk`         | The generic, extendable host SDK: `createSdkClient`, layer/item classification, AE constructors. ES3-safe. |
+| `@tochii/cep/build`       | The whole build toolkit (Node only): CSS pipeline, ExtendScript bundler, manifest, JSXBIN, packaging, release.                                                         |
+| `@tochii/cep/build/*`     | One toolkit area each: `assets`, `config`, `css`, `dev`, `gen`, `jsx`, `jsxbin`, `manifest`, `matrix`, `modules`, `package`, `project`, `release`, `types`.            |
+| `@tochii/cep/sdk`         | The generic, extendable host SDK: `createSdkClient`, layer/item classification, AE constructors. ES3-safe.                                                             |
 | `@tochii/cep/config`      | Extension config: `defineCEP`, `defineCEPPanel(s)`, `defineCEPEvent(s)` and the `cep.*.config` loaders.                                                                |
 | `@tochii/cep/runtime`     | Isomorphic panel helpers (`node`, `polyfills`, `lifecycle`, `patches`, `log`, `sync`).                                                                                 |
 
