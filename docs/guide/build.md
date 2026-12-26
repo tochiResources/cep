@@ -1,69 +1,218 @@
 # Build & package
 
-The build toolkit ships inside `@tochii/cep`: the `cep-*` bins and the typed
-helpers under `@tochii/cep/build/*`. A typical `build` script chains them:
+The build toolkit ships inside `@tochii/cep` in two forms: the `cep-*` CLIs, and
+typed helpers under `@tochii/cep/build/*`. A build has five steps:
 
-```json
+| Step                         | CLI            | Helper                               | Output                        |
+| ---------------------------- | -------------- | ------------------------------------ | ----------------------------- |
+| 1. Panel                     | `vite build`   | `cepCss` (`build/css`)               | `dist/*.html`, `dist/assets/` |
+| 2. Host                      | `cep-jsx`      | `buildJsx` (`build/jsx`)             | `dist/bin/*.jsx` (ES3)        |
+| 3. Manifest                  | `cep-manifest` | `buildManifest` (`build/manifest`)   | `dist/CSXS/manifest.xml`      |
+| 4. Node modules _(optional)_ | `cep-modules`  | `installModules` (`build/modules`)   | `dist/node_modules/`          |
+| 5. Package                   | `cep-package`  | `packageExtension` (`build/package`) | release dir, `.zip`, `.zxp`   |
+
+`cep-release` (`buildRelease`) runs packaging plus checksums and a delivery zip,
+for CI. Each CLI's flags are in the [CLI reference](/reference/cli).
+
+## As scripts
+
+```json [package.json]
 {
     "scripts": {
-        "build": "vite build && cep-jsx --outdir dist/bin --entry index=src/sdk/entry.ts --entry headless=src/sdk/headless.ts && cep-manifest dist/CSXS/manifest.xml --package ./package.json && cep-package --dist dist --out release --id com.example.myext"
+        "types": "cep-config types",
+        "build": "npm run types && vite build && npm run build:jsx && cep-manifest dist/CSXS/manifest.xml && cep-package",
+        "build:jsx": "cep-jsx --entry index=src/sdk/entry.ts --entry headless=src/sdk/headless.ts"
     }
 }
 ```
 
-## Steps
-
-1. **`vite build`** — builds the panel HTML/JS with the CEP CSS pipeline
-   (`cepCss` from `@tochii/cep/build/css`).
-2. **`cep-jsx`** — bundles each ExtendScript entry to ES3:
-   `--entry <name>=<path>` (repeatable), `--outdir dist/bin`, `--watch`.
-3. **`cep-manifest`** — writes `CSXS/manifest.xml` (panel + host extensions).
-4. **`cep-package`** — copies `dist` to a release folder and produces `.zip`
-   and `.zxp` (signed when a signer is configured). `--cep` also installs into
-   the local Adobe CEP `extensions` folder.
+`cep-manifest` and `cep-package` read `cep.config.*`, so they need no bundle
+flags. Any flag you pass overrides the config.
 
 ## Programmatic
 
-Prefer typed helpers over shell strings:
+The scaffolded template builds from a script instead:
 
-```ts
+```ts [scripts/build.ts]
 import { buildExtension } from '@tochii/cep/build/config';
 import { buildJsx } from '@tochii/cep/build/jsx';
 
-await buildJsx({ entryPoints: { index: 'src/sdk/entry.ts' }, outdir: 'dist/bin' });
-buildExtension({ bundleId: 'com.example.myext' }, { cepInstall: true });
+import config from '../cep.config.js';
+
+await buildJsx({
+    entryPoints: { index: 'src/sdk/entry.ts', headless: 'src/sdk/headless.ts' },
+    outdir: 'dist/bin',
+});
+
+// Writes the manifest, then packages (JSXBIN + ZXP signing included).
+const result = buildExtension(config, { cepInstall: process.argv.includes('--cep') });
+console.log(`built ${result.package.releaseName} -> ${result.package.releaseDir}`);
 ```
 
-## JSXBIN
+`buildExtension(config, options)` takes `root` (default `cwd`),
+`writeManifest` (default `true`) and `cepInstall`, which also copies the
+result into your CEP `extensions` folder.
 
-Set `jsxbin: 'copy'` (or `'replace'`) in `cep.config.ts` to obfuscate the shipped
-ExtendScript. The readable `.jsx` stays in `dist` for development.
+## 1. The panel (Vite)
 
-## ZXP signing
+CEP renders panels in an old Chromium: 37 on CEP 5 / AE CC 2014. Build for it,
+and run CSS through `cepCss`. It inlines CSS custom properties and lowers
+modern syntax that Chromium 37 doesn't parse.
 
-CEP refuses to install an unsigned `.zxp`, so `cep-package` signs it when it can.
-Configure signing in `cep.config.ts`:
+```ts [vite.config.ts]
+import { resolve } from 'node:path';
+
+import { defineConfig } from 'vite';
+
+import { cepCss, loadThemeTokens } from '@tochii/cep/build/css';
+
+const srcRoot = resolve(import.meta.dirname, 'src');
+
+export default defineConfig({
+    base: './', // CEP loads the extension over file://
+    root: srcRoot, // so index.html lands at dist/index.html, where MainPath expects it
+    css: {
+        postcss: {
+            plugins: [cepCss({ customProperties: loadThemeTokens(resolve(srcRoot, 'theme.css')) })],
+        },
+    },
+    build: {
+        outDir: resolve(import.meta.dirname, 'dist'),
+        target: 'chrome37',
+        rollupOptions: {
+            input: { main: resolve(srcRoot, 'index.html'), host: resolve(srcRoot, 'host.html') },
+        },
+    },
+});
+```
+
+`base: './'` matters: an absolute `/assets/...` URL resolves to the drive root
+under `file://`, and the panel loads blank. Raise `target` (and `cepCss`'s
+`chromeFloor`) if your `host.csxsVersion` guarantees a newer Chromium.
+
+## 2. The host (`cep-jsx`)
+
+`cep-jsx` bundles each ExtendScript entry with esbuild. Babel then lowers it to
+ES3 and adds the ES3 prelude (a `JSON` polyfill and similar).
+
+```sh
+cep-jsx --entry index=src/sdk/entry.ts \
+        --entry scripts/launcherUtils=src/sdk/launcher.ts \
+        --alias @acme/core=../core/src \
+        --outdir dist/bin
+```
+
+- `--entry name=path` is repeatable, and `name` may contain folders.
+- `--alias` maps a package to a source folder, for workspace packages that
+  aren't built.
+- `--watch` rebuilds on change ([`watchJsx`](/guide/development#host-scripts)).
+- In code: `buildJsx({ entryPoints, outdir, alias, define, banner })`.
+
+### ES3 lint
+
+The bundler lowers syntax but can't add missing globals. `cep-lint-es3` flags
+ES3-unsafe code in your host sources before After Effects does: `Set`, `Map`,
+`Promise`, `Symbol`, `globalThis`, `console`, timers, `fetch`,
+`Object.defineProperty`/`freeze`, `Array.prototype.at` and similar.
+
+```sh
+cep-lint-es3 --path src/sdk --path src/shared/constants.ts --exclude csinterface
+```
+
+It exits non-zero on findings, so it can gate CI. In code, use
+`lintEs3Files(paths, excludes)` or `lintEs3Source(code, file)`.
+
+## 3. The manifest (`cep-manifest`)
+
+```sh
+cep-manifest dist/CSXS/manifest.xml
+```
+
+This writes `CSXS/manifest.xml` from `cep.config.*`: the bundle id and version,
+host and runtime, and one `<Extension>` per panel. Set
+`manifest: { generate: false }` (or pass `--no-manifest`) to keep a
+hand-written manifest. In code: `buildManifest(options)`, or
+`defaultExtensions()` / `headlessExtension(bundleId)` for the stock panels.
+
+## 4. Node modules (`cep-modules`)
+
+The CEP Node layer resolves `require()` from the extension folder, not your
+project, so copy the runtime modules the panel needs into `dist/node_modules`:
+
+```sh
+cep-modules --source node_modules --target dist/node_modules --module ws
+```
+
+Transitive dependencies are included (`--no-deps` turns that off).
+Alternatively, list them in `cep.config.ts` (`modules: ['ws']`).
+`buildExtension` and `cep-release` install them before packaging; plain
+`cep-package` doesn't, so run `cep-modules` first.
+
+## 5. Package (`cep-package`)
+
+```sh
+cep-package           # everything from cep.config.*
+cep-package --cep     # …and install into the local CEP extensions folder
+```
+
+Packaging copies `dist` to `<outRoot>/<bundleName>/<bundleId>/` and applies
+JSXBIN to that copy. It then writes `<bundleId>.zip` and a `<bundleId>.zxp`,
+signed when it can be. `--suffix-version` appends the version and tag to the
+release name.
+
+### JSXBIN
+
+`jsxbin: 'copy'` ships `.jsxbin` next to the `.jsx`. `'replace'` ships only
+`.jsxbin` and rewrites the manifest's `ScriptPath`s to match. The readable
+`.jsx` always stays in `dist` for development. Compiling needs a `jsxbin`
+binary: set `JSXBIN_BIN`, or pass a compiler to `applyJsxbin`.
+
+### ZXP signing
+
+CEP won't install an unsigned `.zxp`. Configure signing in `cep.config.ts`:
 
 ```ts
 zxp: {
-    tsa: 'digicert',
-    // A real cert (falls back to ZXP_CERT / ZXP_PASSWORD):
-    cert: 'cert.p12',
+    tsa: 'digicert',               // timestamp authority: 'digicert' | 'apple' | URL
+    cert: 'cert.p12',              // a real certificate…
     password: process.env.ZXP_PASSWORD,
-    // …or generate a self-signed cert once (reused on later builds):
+    // …or generate a self-signed one once and reuse it:
     // generateCert: true,
-    // certDetails: { organization: 'MyOrg', name: 'MyExtension' },
+    // certDetails: { organization: 'Acme', name: 'MyExt' },
 }
 ```
 
-Precedence: `zxp.cert`/`zxp.password` → `ZXP_CERT`/`ZXP_PASSWORD` → a generated
-self-signed cert (`generateCert: true`, password defaulted to
-`DEFAULT_CERT_PASSWORD`). Without a cert and without `generateCert`, the `.zxp`
-is an unsigned copy of the `.zip` and the CLI reports `unsigned — no-cert`.
-`ZXPSignCmd` is bundled with `@tochii/cep`, so no separate install is
-needed.
+Precedence:
 
-## ES3 lint
+1. `zxp.cert`/`zxp.password`
+2. the `ZXP_CERT`/`ZXP_PASSWORD` environment variables
+3. a generated self-signed certificate (`generateCert: true`)
 
-`cep-lint-es3` (or `lintEs3Source`) flags ES3-unsafe syntax and forbidden
-globals in the host files, so you catch problems before After Effects does.
+Without any of these, the `.zxp` is an unsigned copy of the `.zip`, and the
+CLI reports `unsigned — no-cert`. `ZXPSignCmd` is bundled with `@tochii/cep`; set
+`ZXPSIGNCMD` or `zxp.signCmd` to use your own.
+
+## Static assets
+
+Files the bundler doesn't touch (fonts, presets, sample projects) go in with
+`cep-assets`:
+
+```sh
+cep-assets --from src/assets --to dist --include "fonts/**" --exclude "*.psd"
+cep-assets --zip release/extras.zip --asset ./LICENSE --asset ./README.md:docs/README.md
+```
+
+In code: `copyAssets({ from, to, include, exclude })` and
+`copyZipAssets({ zipPath, assets })`.
+
+## Releases (`cep-release`)
+
+```sh
+cep-release --suffix-version --json
+```
+
+`buildRelease` packages the extension and writes `checksums.txt` (SHA-256 of the
+`.zip` and `.zxp`). It then builds a combined delivery zip with the artifacts,
+the checksums and any `releaseAssets`, ready for a CI job to upload. AeToOsb
+uses `releaseAssets` to ship its native After Effects plug-ins alongside the
+extension.
