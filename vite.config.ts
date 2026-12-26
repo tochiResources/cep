@@ -18,7 +18,6 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  * settings and the workspace `tsconfig.json` files. Formatting/linting are Ox
  * (Oxfmt/Oxlint) via `vp fmt` / `vp lint`.
  */
-/** Release `publish` step: pack each public package with Yarn, then publish it with npm (OIDC). */
 /**
  * Publish every public workspace (`@tochii/cep`, then `@tochii/create-cep`) with
  * provenance. `yarn npm publish` rewrites `workspace:`/`catalog:` ranges and, with
