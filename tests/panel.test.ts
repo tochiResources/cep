@@ -217,3 +217,117 @@ describe('cep panel client', () => {
         expect(scripts[0]).toContain('cep_dispatch("headless.ping"');
     });
 });
+
+describe('cep panel client · host script diagnosis', () => {
+    /** A host whose dispatch global is missing until `install()` runs. */
+    function host(probeReply: (script: string) => string) {
+        const scripts: string[] = [];
+        let installed = false;
+        const evalScript = async (script: string) => {
+            scripts.push(script);
+            if (script.startsWith('cep_dispatch(')) {
+                return installed ? JSON.stringify({ ok: true, data: 'pong' }) : '';
+            }
+            return probeReply(script);
+        };
+        return { scripts, evalScript, install: () => (installed = true) };
+    }
+
+    it('reports the load error the host script recorded', async () => {
+        const { evalScript } = host(() =>
+            [
+                'failed',
+                '1327',
+                '/ext/bin/index.jsx',
+                'Function Object.defineProperty is undefined',
+            ].join('\u001f')
+        );
+        const seen: unknown[] = [];
+        const client = createPanelClient({
+            evalScript,
+            createError: (message, details) => {
+                seen.push(details);
+                return new Error(message);
+            },
+        });
+        await expect(client.call('ping')).rejects.toThrow(
+            /host script failed to load: Function Object\.defineProperty is undefined \(line 1327\)/
+        );
+        expect(seen).toEqual([
+            {
+                event: 'ping',
+                reason: 'host_script_failed',
+                line: 1327,
+                message: 'Function Object.defineProperty is undefined',
+                fileName: '/ext/bin/index.jsx',
+                script: undefined,
+            },
+        ]);
+    });
+
+    it('retries the call once when the reload installs the bridge', async () => {
+        const fake = host(() => {
+            fake.install();
+            return 'reloaded';
+        });
+        const client = createPanelClient({ evalScript: fake.evalScript });
+        await expect(client.call('ping')).resolves.toBe('pong');
+        expect(fake.scripts.filter(script => script.startsWith('cep_dispatch('))).toHaveLength(2);
+    });
+
+    it('caches the check until resetHostCheck()', async () => {
+        const fake = host(() => 'missing');
+        const client = createPanelClient({
+            evalScript: fake.evalScript,
+            hostScript: 'C:/ext/bin/index.jsx',
+        });
+        const probes = () =>
+            fake.scripts.filter(script => !script.startsWith('cep_dispatch(')).length;
+        await expect(client.call('a')).rejects.toMatchObject({
+            context: { reason: 'host_script_failed', script: 'C:/ext/bin/index.jsx' },
+        });
+        await expect(client.call('b')).rejects.toThrow(/host script/);
+        expect(probes()).toBe(1);
+        client.resetHostCheck();
+        await expect(client.call('c')).rejects.toThrow(/host script/);
+        expect(probes()).toBe(2);
+        expect(fake.scripts[1]).toContain('$.evalFile(File(script))');
+        expect(fake.scripts[1]).toContain('"C:/ext/bin/index.jsx"');
+    });
+
+    it('reads the script from the manifest when hostScript is not given', async () => {
+        const manifest = [
+            '<ExtensionList><Extension Id="com.acme.main" Version="1.0"/></ExtensionList>',
+            '<DispatchInfoList><Extension Id="com.acme.main"><DispatchInfo><Resources>',
+            '<MainPath>./index.html</MainPath><ScriptPath>./bin/index.jsx</ScriptPath>',
+            '</Resources></DispatchInfo></Extension></DispatchInfoList>',
+        ].join('');
+        const win = (globalThis as unknown as { window: Record<string, unknown> }).window;
+        (win.__adobe_cep__ as Record<string, unknown>).getSystemPath = () =>
+            'file:///C:/Program%20Files/CEP/com.acme';
+        (win.__adobe_cep__ as Record<string, unknown>).getExtensionId = () => 'com.acme.main';
+        win.cep = {
+            fs: {
+                readFile: (path: string) => ({
+                    err: path.endsWith('/CSXS/manifest.xml') ? 0 : 1,
+                    data: manifest,
+                }),
+            },
+        };
+
+        const fake = host(() => 'missing');
+        const client = createPanelClient({ evalScript: fake.evalScript, diagnose: true });
+        await expect(client.call('ping')).rejects.toMatchObject({
+            context: { script: 'C:/Program Files/CEP/com.acme/bin/index.jsx' },
+        });
+    });
+
+    it('skips the check with diagnose: false', async () => {
+        const fake = host(() => 'missing');
+        const client = createPanelClient({ evalScript: fake.evalScript, diagnose: false });
+        await expect(client.call('ping')).rejects.toMatchObject({
+            context: { reason: 'no_response' },
+        });
+        expect(fake.scripts).toHaveLength(1);
+    });
+});
