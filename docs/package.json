@@ -5,8 +5,8 @@
     "type": "module",
     "description": "@tochii/cep documentation (VitePress).",
     "scripts": {
-        "dev": "vitepress dev",
-        "build": "vitepress build --outDir dist",
+        "dev": "node ../scripts/copy-docs-schema.mjs public && vitepress dev",
+        "build": "vitepress build --outDir dist && node ../scripts/copy-docs-schema.mjs dist",
         "preview": "vitepress preview --outDir dist",
         "test": "vp test --passWithNoTests",
         "typecheck": "tsc -p tsconfig.json --noEmit"

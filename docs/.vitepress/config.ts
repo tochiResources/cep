@@ -26,6 +26,8 @@ export default defineConfig({
     // Served from `docs/public/favicon.svg`.
     head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]],
     cleanUrls: true,
+    // Generated partials, pulled into pages with `<!--@include: -->`.
+    srcExclude: ['**/parts/**'],
     lastUpdated: true,
     markdown: {
         config(md) {
