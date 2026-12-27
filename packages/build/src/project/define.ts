@@ -8,8 +8,11 @@
 
 import { resolve } from 'node:path';
 
+import { z } from 'zod';
+
 import { DEFAULT_CEP_CONFIG, readPackageInfo } from '../config.js';
 import { defaultExtensions } from '../manifest/manifest.js';
+import { cepProjectSchema } from '../schema/project.js';
 import type { PackageInfo } from '../types/config.js';
 import type { ManifestExtension } from '../types/index.js';
 import type {
@@ -114,6 +117,19 @@ export function resolveCepProject(
 }
 
 /**
+ * Validate a `cep.config.*` input against the config schema, so a typo (an
+ * unknown panel `type`, a missing `size`, a wrong `jsxbin` mode) fails at load
+ * with every problem listed, instead of producing a broken manifest. The input
+ * itself is used as is: validation never fills in or strips values.
+ */
+export function assertCepProjectInput(input: unknown): void {
+    const result = cepProjectSchema.safeParse(input);
+    if (!result.success) {
+        throw new Error(`cep.config: invalid config\n${z.prettifyError(result.error)}`);
+    }
+}
+
+/**
  * Define a CEP extension. Composes the extension settings, panels and events
  * into a config usable by `buildExtension`/`buildRelease` and the panel client.
  *
@@ -121,6 +137,7 @@ export function resolveCepProject(
  * enabled); the build resolves them from the `package.json`.
  */
 export function defineCEP(input: CepProjectInput): CepProjectConfig {
+    assertCepProjectInput(input);
     const { panels: panelConfigs, events, bundleId, bundleName, bundleVersion, ...rest } = input;
     const panels = panelConfigs
         ? bundleId

@@ -16,14 +16,14 @@
  * information is lost.
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { parse } from "@babel/parser";
 import * as t from "@babel/types";
 
 import { resolveCepProject } from "../project/define.js";
-import { CONFIG_FILES, findConfigFile } from "./config-files.js";
+import { CONFIG_FILES, findConfigFile, readConfigSource } from "./config-files.js";
 
 /** A declared custom event: its name and verbatim payload type source. */
 export interface CepEventType {
@@ -134,6 +134,8 @@ function slice(source: string, node: t.Node): string | undefined {
 
 /** The payload type source of a `defineCEPEvent<T>(...)` / `customEvent<T>()` call. */
 function eventPayload(value: t.Expression, source: string): string | undefined {
+  // A plain `{ description }` object (the only form a JSON config can use).
+  if (t.isObjectExpression(value)) return "unknown";
   if (!t.isCallExpression(value)) return undefined;
   const callee = value.callee;
   if (
@@ -147,10 +149,9 @@ function eventPayload(value: t.Expression, source: string): string | undefined {
   return "unknown";
 }
 
-/** The `description` string from a `defineCEPEvent({ description })` call. */
+/** The `description` from a `defineCEPEvent({ description })` call or a `{ description }` object. */
 function eventDescription(value: t.Expression): string | undefined {
-  if (!t.isCallExpression(value)) return undefined;
-  const arg = value.arguments[0];
+  const arg = t.isCallExpression(value) ? value.arguments[0] : value;
   if (!arg || !t.isObjectExpression(arg)) return undefined;
   const property = arg.properties.find(
     (entry): entry is t.ObjectProperty =>
@@ -407,14 +408,14 @@ export function generateCepTypes(options: GenerateCepTypesOptions = {}): Generat
   const eventsFile = findConfigFile(dir, CONFIG_FILES.event);
   const panelsFile = findConfigFile(dir, CONFIG_FILES.panel);
 
-  const projectSource = projectFile ? readFileSync(projectFile, "utf8") : undefined;
+  const projectSource = projectFile ? readConfigSource(projectFile, "project") : undefined;
   const events = eventsFile
-    ? extractEvents(readFileSync(eventsFile, "utf8"))
+    ? extractEvents(readConfigSource(eventsFile, "event"))
     : projectSource
       ? extractEvents(projectSource)
       : [];
   const panels = panelsFile
-    ? extractPanels(readFileSync(panelsFile, "utf8"))
+    ? extractPanels(readConfigSource(panelsFile, "panel"))
     : projectSource
       ? extractPanels(projectSource)
       : [];

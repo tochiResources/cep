@@ -289,6 +289,7 @@ export default defineConfig({
             'build/package': 'src/build/package.ts',
             'build/project': 'src/build/project.ts',
             'build/release': 'src/build/release.ts',
+            'build/schema': 'src/build/schema.ts',
             'build/types': 'src/build/types.ts',
             sdk: 'src/sdk.ts',
             'bin/cep-assets': 'src/bin/cep-assets.ts',

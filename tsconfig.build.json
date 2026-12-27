@@ -29,6 +29,7 @@
             "@tochii/cep-build/types": ["./packages/build/src/types/index.ts"],
             "@tochii/cep-build/gen": ["./packages/build/src/gen/index.ts"],
             "@tochii/cep-build/project": ["./packages/build/src/project/index.ts"],
+            "@tochii/cep-build/schema": ["./packages/build/src/schema/index.ts"],
             "@tochii/cep-build/*": ["./packages/build/src/*.ts"],
             "@tochii/cep-sdk": ["./packages/sdk/src/index.ts"]
         }
