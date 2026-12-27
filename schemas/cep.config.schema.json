@@ -1,0 +1,309 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "@tochii/cep config",
+    "description": "The `cep.config.*` file of a CEP extension.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "description": "The JSON Schema of this file.",
+            "default": "./node_modules/@tochii/cep/schemas/cep.config.schema.json",
+            "examples": [
+                "./node_modules/@tochii/cep/schemas/cep.config.schema.json",
+                "https://cep.tochi.moe/cep.config.schema.json"
+            ]
+        },
+        "bundleId": {
+            "description": "Extension bundle id. Defaults to the `package.json` `name` when `packageJson` is enabled.",
+            "type": "string"
+        },
+        "bundleName": {
+            "description": "Bundle name (also the output folder). Defaults to `bundleId`.",
+            "type": "string"
+        },
+        "bundleVersion": {
+            "description": "Bundle version. Defaults to the `package.json` `version` when `packageJson` is enabled.",
+            "type": "string"
+        },
+        "tag": {
+            "description": "Prerelease tag, e.g. `beta`.",
+            "type": "string"
+        },
+        "suffixVersion": {
+            "default": false,
+            "description": "Append `-<version>[-<tag>]` to the release name. Otherwise it is named after the bundle id.",
+            "type": "boolean"
+        },
+        "host": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "default": "AEFT",
+                    "description": "Host application id (`AEFT`, `PPRO`, `PHXS`, `IDSN`, `AUDT`, `FLPR`, `ILST`, `LTRM`, `PRLD`, `KBRG`, `RUSH`, `DRWV`, `MUSE`, `CINE`, `FBRG`, `SPRK`, `ANIM`, `EAST`).",
+                    "type": "string"
+                },
+                "version": {
+                    "default": "12.0",
+                    "description": "Host version floor (`12.0` is After Effects CC 2014).",
+                    "type": "string"
+                },
+                "csxsVersion": {
+                    "default": "5.0",
+                    "description": "CSXS runtime version.",
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "description": "The host application and CSXS runtime."
+        },
+        "panels": {
+            "description": "The panels.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Short id, unique within the extension (becomes `<bundleId>.<id>`)."
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Panel menu/title label."
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": ["Panel", "Modeless", "ModalDialog", "Custom"],
+                        "description": "CEP UI type. `Custom` is the invisible (headless) host panel."
+                    },
+                    "main": {
+                        "type": "string",
+                        "description": "`MainPath`: the panel HTML."
+                    },
+                    "menu": {
+                        "description": "Menu label. Defaults to `title` for `Panel` panels.",
+                        "type": "string"
+                    },
+                    "script": {
+                        "description": "`ScriptPath`: the ExtendScript entry. Defaults to `./bin/index.jsx`.",
+                        "type": "string"
+                    },
+                    "size": {
+                        "type": "object",
+                        "properties": {
+                            "width": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "description": "Width in pixels."
+                            },
+                            "height": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "description": "Height in pixels."
+                            }
+                        },
+                        "required": ["width", "height"],
+                        "additionalProperties": false,
+                        "description": "Panel size. Required unless `type` is `Custom`."
+                    },
+                    "lifecycle": {
+                        "type": "object",
+                        "properties": {
+                            "autoVisible": {
+                                "description": "Emit `<AutoVisible>`. Defaults to `true` for panels and `false` for `Custom`.",
+                                "type": "boolean"
+                            },
+                            "startOn": {
+                                "description": "CEP `<StartOn>` events, as short or fully-qualified event names.",
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "applicationActivate",
+                                        "applicationDeactivate",
+                                        "applicationBeforeQuit",
+                                        "documentOpen",
+                                        "documentActivate",
+                                        "documentAfterActivate",
+                                        "documentDeactivate",
+                                        "documentBeforeClose",
+                                        "documentAfterClose",
+                                        "documentBeforeSave",
+                                        "documentAfterSave",
+                                        "com.adobe.csxs.events.AppOnline",
+                                        "com.adobe.csxs.events.ApplicationInitialized",
+                                        "com.adobe.csxs.events.ApplicationActivate",
+                                        "com.adobe.csxs.events.ApplicationDeactivate",
+                                        "com.adobe.csxs.events.ApplicationBeforeQuit",
+                                        "com.adobe.csxs.events.DocumentAfterActivate",
+                                        "com.adobe.csxs.events.DocumentActivate",
+                                        "com.adobe.csxs.events.DocumentDeactivate",
+                                        "com.adobe.csxs.events.DocumentBeforeClose",
+                                        "com.adobe.csxs.events.DocumentAfterClose",
+                                        "com.adobe.csxs.events.DocumentBeforeSave",
+                                        "com.adobe.csxs.events.DocumentAfterSave",
+                                        "com.adobe.csxs.events.ThemeColorChanged"
+                                    ]
+                                }
+                            }
+                        },
+                        "additionalProperties": false,
+                        "description": "Lifecycle overrides (auto-visibility and start events)."
+                    }
+                },
+                "required": ["id", "title", "type", "main"],
+                "additionalProperties": false,
+                "description": "A panel of the extension."
+            }
+        },
+        "events": {
+            "description": "Custom host→panel events (`defineCEPEvent<Payload>()` descriptors).",
+            "type": "object",
+            "propertyNames": {
+                "type": "string"
+            },
+            "additionalProperties": {}
+        },
+        "jsxbin": {
+            "default": "off",
+            "description": "JSXBIN compilation: `off` ships `.jsx`, `copy` adds `.jsxbin`, `replace` swaps them.",
+            "type": "string",
+            "enum": ["off", "copy", "replace"]
+        },
+        "zxp": {
+            "type": "object",
+            "properties": {
+                "signCmd": {
+                    "description": "Path to `ZXPSignCmd`. Falls back to the bundled binary.",
+                    "type": "string"
+                },
+                "cert": {
+                    "description": "Certificate (`.p12`) path.",
+                    "type": "string"
+                },
+                "password": {
+                    "description": "Certificate password.",
+                    "type": "string"
+                },
+                "tsa": {
+                    "description": "Timestamp authority: `digicert` (default), `apple`, a URL, or `false` for none.",
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "boolean",
+                            "const": false
+                        }
+                    ]
+                },
+                "allowSkipTsa": {
+                    "description": "Retry without a timestamp when the TSA is unreachable.",
+                    "type": "boolean"
+                },
+                "generateCert": {
+                    "description": "Generate a self-signed certificate at `cert` when it does not exist.",
+                    "type": "boolean"
+                },
+                "certDetails": {
+                    "type": "object",
+                    "properties": {
+                        "country": {
+                            "description": "Country code.",
+                            "type": "string"
+                        },
+                        "province": {
+                            "description": "State or province. Defaults to the country code.",
+                            "type": "string"
+                        },
+                        "organization": {
+                            "description": "Organization.",
+                            "type": "string"
+                        },
+                        "name": {
+                            "description": "Common name.",
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false,
+                    "description": "Details for a generated certificate."
+                },
+                "bundled": {
+                    "description": "Fall back to the bundled `ZXPSignCmd` (default `true`). Set `false` to require `signCmd`.",
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false,
+            "description": "ZXP signing. Without a certificate (or `generateCert`), the `.zxp` is an unsigned copy of the `.zip`."
+        },
+        "paths": {
+            "type": "object",
+            "properties": {
+                "dist": {
+                    "default": "dist",
+                    "description": "Built extension directory.",
+                    "type": "string"
+                },
+                "outRoot": {
+                    "description": "Output root for packages. Defaults to `<root>/extensions`.",
+                    "type": "string"
+                },
+                "nodeModules": {
+                    "description": "Source `node_modules` for `modules`. Defaults to `<root>/node_modules`.",
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false,
+            "description": "Build directories."
+        },
+        "manifest": {
+            "description": "Manifest generation.",
+            "type": "object",
+            "properties": {
+                "generate": {
+                    "default": true,
+                    "description": "Generate `CSXS/manifest.xml`.",
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false
+        },
+        "packageJson": {
+            "anyOf": [
+                {
+                    "type": "boolean"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "description": "Read the `package.json`.",
+                            "type": "boolean"
+                        },
+                        "path": {
+                            "description": "Path to the `package.json`, relative to the root.",
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            ],
+            "description": "Read `name`, `version`, `homepage`, `author` and `license` from a `package.json` (default `true`)."
+        },
+        "modules": {
+            "description": "Panel Node modules to install into `<dist>/node_modules`.",
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "releaseAssets": {
+            "description": "Extra files to bundle into the release zip.",
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    },
+    "additionalProperties": false
+}

@@ -24,7 +24,7 @@ There are two entry points:
   `createSyncServer` and `createSyncClient`. Use it in Node tools, tests, or
   an external app that talks to your panel:
 
-```ts [an external tool]
+```ts [tools/sync-client.ts]
 import { createSyncClient } from '@tochii/cep/runtime/sync/ws';
 
 const client = await createSyncClient({
@@ -48,7 +48,7 @@ recommended layout is:
    **connects** to it instead of binding the port a second time. Otherwise it
    returns `host`, and the panel serves as a fallback.
 
-```ts [src/host/index.ts (headless host page)]
+```ts [src/host/index.ts]
 import { requireModule } from '@tochii/cep/runtime/node';
 import { startHostSyncServices } from '@tochii/cep/runtime/sync';
 
@@ -62,7 +62,7 @@ const services = await startHostSyncServices({
 services.hub.publish('project.updated', { path: projectPath });
 ```
 
-```ts [panel]
+```ts [src/main.ts]
 import { createSyncCoordinator } from '@tochii/cep/runtime/sync';
 
 const coordinator = createSyncCoordinator({
@@ -125,14 +125,19 @@ detects a sealed payload.
 
 Seal host → panel notifications with the same key on both sides:
 
-```ts
-// host (ExtendScript)
-import { configureNotifyCrypto } from '@tochii/cep/host';
-configureNotifyCrypto({ key });
+::: code-group
 
-// panel
+```ts [src/sdk/entry.ts]
+import { configureNotifyCrypto } from '@tochii/cep/host';
+
+configureNotifyCrypto({ key });
+```
+
+```ts [src/main.ts]
 const client = createPanelClient({ evalScript: evalScriptPromise, crypto: { key } });
 ```
+
+:::
 
 The panel client decrypts sealed payloads before your `notifications.on`
 handlers run. A payload it can't open arrives as `undefined`.

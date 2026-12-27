@@ -1,8 +1,121 @@
 # Changelog
 
-## 0.2.4 (December 2026)
+## 0.3.0 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>New features</summary>
+
+#### Panel
+- Report why the host script failed to load instead of an empty bridge reply ([#778eb25](https://github.com/tochiResources/cep/commit/778eb25) by [T0chi](https://github.com/T0chi))
+
+#### Build
+- Validate `cep.config.*` with Zod schemas and accept `cep.config.json` ([#3f607af](https://github.com/tochiResources/cep/commit/3f607af) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Refactors</summary>
+
+#### Build
+- Rebuild the `cep-*` CLIs as config engine programs ([#d63b411](https://github.com/tochiResources/cep/commit/d63b411) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Documentation</summary>
+
+- Generate the config and CLI reference from the schemas and publish `cep.config.schema.json` ([#77372c8](https://github.com/tochiResources/cep/commit/77372c8) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+#### Deps-dev
+- Bump `@deltabox/toolchain` to `^3.4.12` ([#2f09eec](https://github.com/tochiResources/cep/commit/2f09eec) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Added
+- `@tochii/cep`
+  - `zod` `^4.3.0`
+- `@tochii/cep-build`
+  - `zod` `^4.3.0`
+
+#### Updated
+- `@tochii/cep`
+  - `@deltabox/toolchain` `^3.4.10` → `^3.4.12`
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.2.6 (December 2026)
+
+<details>
+<summary>Documentation</summary>
+
+- Use code groups and file titles in examples and add a version menu ([#b595ead](https://github.com/tochiResources/cep/commit/b595ead) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>CI</summary>
+
+#### Release
+- Bump `@deltabox/toolchain` to `^3.4.10` and publish every public workspace ([#88dd169](https://github.com/tochiResources/cep/commit/88dd169) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Added
+- `@tochii/cep-docs`
+  - `vitepress-plugin-group-icons` `^1.8.2`
+
+#### Updated
+- `@tochii/cep`
+  - `@deltabox/toolchain` `^3.4.5` → `^3.4.10`
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.2.5 (December 2026)
+
+<details>
+<summary>Chores</summary>
+
+- Rename `com.tochiresources.*` ids to `moe.tochi.*` ([#8928c32](https://github.com/tochiResources/cep/commit/8928c32) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+## 0.2.4 (December 2026)
 
 <details>
 <summary>CI</summary>
@@ -21,9 +134,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.2.3 (December 2026)
 

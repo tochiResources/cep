@@ -1,12 +1,12 @@
 {
     "name": "@tochii/cep-docs",
-    "version": "0.2.4",
+    "version": "0.3.0",
     "private": true,
     "type": "module",
     "description": "@tochii/cep documentation (VitePress).",
     "scripts": {
-        "dev": "vitepress dev",
-        "build": "vitepress build --outDir dist",
+        "dev": "node ../scripts/copy-docs-schema.mjs public && vitepress dev",
+        "build": "vitepress build --outDir dist && node ../scripts/copy-docs-schema.mjs dist",
         "preview": "vitepress preview --outDir dist",
         "test": "vp test --passWithNoTests",
         "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -16,7 +16,8 @@
         "@types/node": "catalog:",
         "typescript": "catalog:",
         "vite-plus": "catalog:",
-        "vitepress": "^1.6.4"
+        "vitepress": "^1.6.4",
+        "vitepress-plugin-group-icons": "^1.8.2"
     },
     "packageManager": "yarn@4.17.1",
     "engines": {

@@ -41,14 +41,10 @@ const FORBIDDEN_GLOBALS = new Set([
 
 /** Member APIs the ES3 prelude does NOT provide. */
 const FORBIDDEN_MEMBERS = new Set([
-    'Object.defineProperty',
-    'Object.defineProperties',
     'Object.getOwnPropertyDescriptor',
     'Object.getOwnPropertyDescriptors',
     'Object.getOwnPropertyNames',
     'Object.getOwnPropertySymbols',
-    'Object.getPrototypeOf',
-    'Object.setPrototypeOf',
     'Object.freeze',
     'Object.seal',
     'Object.isFrozen',
@@ -69,6 +65,17 @@ const FORBIDDEN_MEMBERS = new Set([
     'String.prototype.normalize',
     'String.prototype.matchAll',
     'String.prototype.replaceAll',
+]);
+
+/**
+ * Members the ES3 prelude only approximates: calls load fine, but accessors and
+ * the writable/enumerable/configurable flags are not honoured.
+ */
+const PARTIAL_MEMBERS = new Set([
+    'Object.defineProperty',
+    'Object.defineProperties',
+    'Object.getPrototypeOf',
+    'Object.setPrototypeOf',
 ]);
 
 /**
@@ -213,6 +220,11 @@ export function lintEs3Source(code: string, file: string): Es3Diagnostic[] {
                 const path = memberPath(node);
                 if (path && FORBIDDEN_MEMBERS.has(path)) {
                     report(node, `${path} is not polyfilled for ES3`);
+                } else if (path && PARTIAL_MEMBERS.has(path)) {
+                    report(
+                        node,
+                        `${path} is only approximated for ES3 (values only; property flags are ignored)`
+                    );
                 }
                 break;
             }
@@ -256,13 +268,13 @@ export function lintEs3Source(code: string, file: string): Es3Diagnostic[] {
     return diagnostics;
 }
 
-/** Lint every `.ts`/`.tsx` file under the given files/directories. */
+/** Lint the given files, and every `.ts`/`.tsx` file under the given directories. */
 export function lintEs3Files(paths: string[], excludes: string[] = []): Es3Diagnostic[] {
     const files: string[] = [];
     for (const path of paths) {
         const stat = statSync(path);
         if (stat.isDirectory()) collectTsFiles(path, files);
-        else if (path.endsWith('.ts') || path.endsWith('.tsx')) files.push(path);
+        else files.push(path);
     }
     const included = files.filter(file => !excludes.some(exclude => file.includes(exclude)));
     const diagnostics: Es3Diagnostic[] = [];

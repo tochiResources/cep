@@ -112,6 +112,37 @@ export const ES3_PRELUDE = `/* CEP ExtendScript bundle - ES3 prelude (generated;
         }
         return obj;
     });
+    /* Minimal descriptor helpers: Babel's class helpers (_createClass, _inherits)
+     * call these at load. Data descriptors assign their value; accessors use
+     * __defineGetter__/__defineSetter__ where the engine has them; the
+     * writable/enumerable/configurable flags are ignored. */
+    def(Object, 'defineProperty', function (obj, key, descriptor) {
+        if (descriptor && typeof descriptor === 'object') {
+            if ('value' in descriptor) {
+                obj[key] = descriptor.value;
+            } else {
+                if (descriptor.get && obj.__defineGetter__) obj.__defineGetter__(key, descriptor.get);
+                if (descriptor.set && obj.__defineSetter__) obj.__defineSetter__(key, descriptor.set);
+            }
+        }
+        return obj;
+    });
+    def(Object, 'defineProperties', function (obj, properties) {
+        for (var key in properties) {
+            if (Object.prototype.hasOwnProperty.call(properties, key)) {
+                Object.defineProperty(obj, key, properties[key]);
+            }
+        }
+        return obj;
+    });
+    def(Object, 'getPrototypeOf', function (obj) {
+        if (obj.__proto__ !== undefined) return obj.__proto__;
+        return obj.constructor ? obj.constructor.prototype : null;
+    });
+    def(Object, 'setPrototypeOf', function (obj, proto) {
+        obj.__proto__ = proto;
+        return obj;
+    });
     def(Object, 'keys', function (obj) {
         var out = [];
         for (var key in obj) if (Object.prototype.hasOwnProperty.call(obj, key)) out.push(key);

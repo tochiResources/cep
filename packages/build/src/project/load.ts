@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { DEFAULT_CEP_CONFIG } from '../config.js';
 import { CONFIG_FILES, findConfigFile } from '../gen/config-files.js';
 import { defineCEP, resolveCepProject, toManifestExtensions } from './define.js';
-import type { CepEventMap, CepPanels, CepProjectConfig } from './types.js';
+import type { CepEventMap, CepPanels, CepProjectConfig, CepProjectInput } from './types.js';
 
 async function importConfig<T>(path: string): Promise<T | undefined> {
     if (path.endsWith('.json')) {
@@ -45,7 +45,13 @@ export async function loadCepConfig(
     dir: string = process.cwd()
 ): Promise<CepProjectConfig | undefined> {
     const file = findConfigFile(resolve(dir), CONFIG_FILES.project);
-    return file ? importConfig<CepProjectConfig>(file) : undefined;
+    if (!file) return undefined;
+    // A JSON config is the raw `defineCEP` input (a module's default export is
+    // already its result), so it goes through `defineCEP` to be validated and resolved.
+    if (file.endsWith('.json')) {
+        return defineCEP(JSON.parse(readFileSync(file, 'utf8')) as CepProjectInput);
+    }
+    return importConfig<CepProjectConfig>(file);
 }
 
 /**

@@ -118,6 +118,36 @@ function finalizeEs3(code: string): string {
   return result?.code ?? code;
 }
 
+/** The host global a failed bundle load is recorded on (see {@link recordLoadErrors}). */
+export const LOAD_ERROR_GLOBAL = "__cep_load_error";
+
+/** ES3 expression for the ExtendScript global (`$.global`, or the engine global). */
+const HOST_GLOBAL = "(typeof $ !== 'undefined' && $.global ? $.global : Function('return this')())";
+
+/**
+ * Wrap a finished bundle so a throw while it loads is recorded on the host
+ * global as `__cep_load_error = { line, message, fileName }` (then rethrown),
+ * instead of failing silently: an IIFE that stops before `installBridge()`
+ * otherwise leaves every `evalScript` returning `""`. A successful load clears
+ * a previous record. The `try {` shares the first line, so line numbers in
+ * errors still match the file. ES3-safe.
+ */
+export function recordLoadErrors(code: string): string {
+  const e = "__cep_load_e";
+  return [
+    `try { ${HOST_GLOBAL}.${LOAD_ERROR_GLOBAL} = undefined; ${code}`,
+    `} catch (${e}) {`,
+    `    ${HOST_GLOBAL}.${LOAD_ERROR_GLOBAL} = {`,
+    `        line: ${e} && ${e}.line !== undefined ? ${e}.line : ${e} && ${e}.lineNumber,`,
+    `        message: String(${e} && ${e}.message !== undefined ? ${e}.message : ${e}),`,
+    `        fileName: (${e} && ${e}.fileName) || (typeof $ !== 'undefined' ? String($.fileName) : undefined)`,
+    `    };`,
+    `    throw ${e};`,
+    `}`,
+    ``,
+  ].join("\n");
+}
+
 /** Write esbuild's output files after the ES3 finalize pass. */
 function finalizePlugin(onRebuild?: () => void): Plugin {
   return {
@@ -127,7 +157,7 @@ function finalizePlugin(onRebuild?: () => void): Plugin {
         if (result.errors.length > 0) return;
         for (const file of result.outputFiles ?? []) {
           await mkdir(dirname(file.path), { recursive: true });
-          await writeFile(file.path, finalizeEs3(file.text));
+          await writeFile(file.path, recordLoadErrors(finalizeEs3(file.text)));
         }
         onRebuild?.();
       });
@@ -155,6 +185,29 @@ function esbuildOptions(options: BuildJsxOptions, write: boolean): BuildOptions 
     define: { __PACKAGE_VERSION__: JSON.stringify(packageVersion), ...(options.define ?? {}) },
     alias: { ...(options.alias ?? {}) },
   };
+}
+
+/**
+ * Every local source file the entry points pull in, transitively (resolved like
+ * the real build, aliases included; `node_modules` is left out). Used by
+ * `cep-lint-es3 --entry`, so a file that is only reached through a re-export
+ * is still linted.
+ */
+export async function jsxSourceFiles(
+  options: Pick<BuildJsxOptions, "entryPoints" | "alias">,
+): Promise<string[]> {
+  const result = await build({
+    ...esbuildOptions({ ...options, outdir: "jsx-sources" }, false),
+    banner: {},
+    // Only the import graph is needed: no ES5 lowering (that is Babel's job).
+    target: "esnext",
+    metafile: true,
+  });
+  const cwd = process.cwd();
+  return Object.keys(result.metafile.inputs)
+    // Skip `node_modules` and virtual inputs (`ns:path`; a drive letter is not one).
+    .filter((input) => !/(^|[\\/])node_modules[\\/]/.test(input) && input.lastIndexOf(":") <= 1)
+    .map((input) => resolve(cwd, input));
 }
 
 /**

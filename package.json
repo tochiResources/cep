@@ -1,6 +1,6 @@
 {
     "name": "@tochii/cep",
-    "version": "0.2.4",
+    "version": "0.3.0",
     "description": "After Effects CEP Extension framework for building extensions using modern languages.",
     "keywords": [
         "after-effects",
@@ -34,6 +34,7 @@
     },
     "scripts": {
         "build": "dbx run --filter \"./packages/*\" build && vp pack && node scripts/post-dts.mjs && dbx run --filter ./docs build",
+        "gen:reference": "tsx scripts/gen-reference.ts",
         "fmt": "dbx fmt",
         "lint": "dbx lint --fix",
         "check": "dbx check",
@@ -58,10 +59,12 @@
         "@babel/preset-env": "^8.1.5",
         "@babel/preset-typescript": "^8.1.8",
         "@babel/types": "^8.1.8",
+        "@deltabox/toolchain": "catalog:",
         "adm-zip": "^0.6.1",
         "esbuild": "^0.28.2",
         "postcss": "^8.5.35",
-        "types-for-adobe": "^7.2.6"
+        "types-for-adobe": "^7.2.6",
+        "zod": "^4.3.0"
     },
     "peerDependencies": {
         "ws": "^8.0.0"
@@ -74,7 +77,6 @@
     "devDependencies": {
         "@commitlint/cli": "^21.3.0",
         "@commitlint/config-conventional": "^21.3.0",
-        "@deltabox/toolchain": "catalog:",
         "@tochii/cep-build": "workspace:*",
         "@tochii/cep-sdk": "workspace:*",
         "@tochii/cep-shared": "workspace:*",
@@ -90,7 +92,8 @@
         "access": "public"
     },
     "files": [
-        "dist"
+        "dist",
+        "schemas"
     ],
     "types": "./dist/index.d.ts",
     "sideEffects": [
@@ -130,6 +133,7 @@
         "./build/package": "./dist/build/package.js",
         "./build/project": "./dist/build/project.js",
         "./build/release": "./dist/build/release.js",
+        "./build/schema": "./dist/build/schema.js",
         "./build/types": "./dist/build/types.js",
         "./config": "./dist/config.js",
         "./sdk": "./dist/sdk.js",
@@ -144,6 +148,7 @@
         "./runtime/sync/ws": "./dist/runtime/sync/ws.js",
         "./delegate": "./dist/delegate/index.js",
         "./delegate/worker": "./dist/delegate/worker.js",
+        "./schemas/cep.config.schema.json": "./schemas/cep.config.schema.json",
         "./package.json": "./package.json"
     },
     "packageManager": "yarn@4.17.1",

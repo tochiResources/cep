@@ -1,8 +1,21 @@
 # Changelog
 
-## 0.1.8 (December 2026)
+## 0.3.0 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Chores</summary>
+
+#### Deps-dev
+- Bump `@deltabox/toolchain` to `^3.4.12` ([#2f09eec](https://github.com/tochiResources/cep/commit/2f09eec) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<!-- release:end -->
+
+
+## 0.1.8 (December 2026)
 
 <details>
 <summary>Chores</summary>
@@ -11,9 +24,6 @@
 - Update `@deltabox/toolchain` to `^3.4.5` ([#6b161f4](https://github.com/tochiResources/cep/commit/6b161f4) by [T0chi](https://github.com/T0chi))
 
 </details>
-
-<!-- release:end -->
-
 
 ## 0.1.5 (December 2026)
 

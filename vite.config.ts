@@ -19,28 +19,20 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  * (Oxfmt/Oxlint) via `vp fmt` / `vp lint`.
  */
 /**
- * Publish every public workspace (`@tochii/cep`, then `@tochii/create-cep`) with
- * provenance. Each one is packed with Yarn (which rewrites `workspace:`/`catalog:`
- * ranges) and published with npm, which reads the README from the tarball so it
- * shows on npmjs.com (`yarn npm publish` doesn't send it). npm authenticates
- * through trusted publishing (OIDC). Versions already on npm are skipped; a
- * rejected direct publish is staged instead.
+ * Publish the public packages that aren't on npm yet (`$DBX_NPM_PENDING`, one
+ * directory per line: `@tochii/cep`, then `@tochii/create-cep`). Each one is packed
+ * with Yarn, which rewrites `workspace:`/`catalog:` ranges, and the tarball is
+ * published with npm, which reads the README from it so it shows on npmjs.com
+ * (`yarn npm publish` doesn't send it). npm authenticates through trusted
+ * publishing (OIDC). A rejected direct publish is staged instead.
  */
-const NPM_PUBLISH_COMMAND = `if [[ "$version" == *-* ]]; then
-  tag="\${version#*-}"; tag="\${tag%%.*}"
-else
-  tag="latest"
-fi
-npm install -g npm@^11.15.1
+const NPM_PUBLISH_COMMAND = `npm install -g npm@^11.15.1
 packs="\${RUNNER_TEMP:-/tmp}/npm-packs"
 mkdir -p "$packs"
-for location in $(yarn workspaces list --no-private --json | sed -E 's/.*"location":"([^"]*)".*/\\1/'); do
-  name="$(node -p "require('./$location/package.json').name")"
-  pkg_version="$(node -p "require('./$location/package.json').version")"
-  if npm view "$name@$pkg_version" version >/dev/null 2>&1; then
-    echo "$name@$pkg_version is already published; skipping."
-    continue
-  fi
+while IFS= read -r dir; do
+  [ -n "$dir" ] || continue
+  name="$(node -p "require('./$dir/package.json').name")"
+  pkg_version="$(node -p "require('./$dir/package.json').version")"
   tarball="$packs/\${name//\\//-}-$pkg_version.tgz"
   yarn workspace "$name" pack --out "$tarball"
   if npm publish "$tarball" --access public --provenance --tag "$tag"; then
@@ -49,7 +41,7 @@ for location in $(yarn workspaces list --no-private --json | sed -E 's/.*"locati
     echo "::warning::Direct publish of $name failed; falling back to a staged publish."
     npm stage publish "$tarball" --access public --tag "$tag"
   fi
-done`;
+done <<< "$DBX_NPM_PENDING"`;
 
 export default defineConfig({
     plugins: [
@@ -117,6 +109,8 @@ export default defineConfig({
                             npm: {
                                 access: 'public',
                                 provenance: true,
+                                // Publish every non-private workspace, not just the root.
+                                workspaces: true,
                                 tokenSecret: '',
                                 // GitHub environment named in the npm trusted-publisher settings.
                                 environment: 'release',
@@ -295,6 +289,7 @@ export default defineConfig({
             'build/package': 'src/build/package.ts',
             'build/project': 'src/build/project.ts',
             'build/release': 'src/build/release.ts',
+            'build/schema': 'src/build/schema.ts',
             'build/types': 'src/build/types.ts',
             sdk: 'src/sdk.ts',
             'bin/cep-assets': 'src/bin/cep-assets.ts',

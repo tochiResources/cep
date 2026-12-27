@@ -108,16 +108,29 @@ cep-jsx --entry index=src/sdk/entry.ts \
 - `--watch` rebuilds on change ([`watchJsx`](/guide/development#host-scripts)).
 - In code: `buildJsx({ entryPoints, outdir, alias, define, banner })`.
 
+If a bundle throws while it loads (before `installBridge()` runs), it records
+the error on `$.global.__cep_load_error` as `{ line, message, fileName }` and
+rethrows it. The [panel client](/guide/bridge#panel-side) reports that error rather
+than an empty reply.
+
 ### ES3 lint
 
 The bundler lowers syntax but can't add missing globals. `cep-lint-es3` flags
 ES3-unsafe code in your host sources before After Effects does: `Set`, `Map`,
 `Promise`, `Symbol`, `globalThis`, `console`, timers, `fetch`,
-`Object.defineProperty`/`freeze`, `Array.prototype.at` and similar.
+`Object.freeze`, `Array.prototype.at`, `class … extends` and similar. The ES3
+prelude only approximates `Object.defineProperty`, `defineProperties`,
+`getPrototypeOf` and `setPrototypeOf` (enough for Babel's class helpers to load),
+so the lint flags those too.
+
+Give it the same entries as `cep-jsx`, and it lints every local file they import,
+including files reached only through a re-export:
 
 ```sh
-cep-lint-es3 --path src/sdk --path src/shared/constants.ts --exclude csinterface
+cep-lint-es3 --entry index=src/sdk/entry.ts --exclude csinterface
 ```
+
+`--path` adds files or folders explicitly.
 
 It exits non-zero on findings, so it can gate CI. In code, use
 `lintEs3Files(paths, excludes)` or `lintEs3Source(code, file)`.
@@ -169,9 +182,9 @@ binary: set `JSXBIN_BIN`, or pass a compiler to `applyJsxbin`.
 
 ### ZXP signing
 
-CEP won't install an unsigned `.zxp`. Configure signing in `cep.config.ts`:
+CEP won't install an unsigned `.zxp`. Configure signing in the config:
 
-```ts
+```ts [cep.config.ts]
 zxp: {
     tsa: 'digicert',               // timestamp authority: 'digicert' | 'apple' | URL
     cert: 'cert.p12',              // a real certificate…

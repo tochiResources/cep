@@ -43,6 +43,7 @@ export default defineConfig({
             'package/index': 'src/package/index.ts',
             'package/cli': 'src/package/cli.ts',
             'project/index': 'src/project/index.ts',
+            'schema/index': 'src/schema/index.ts',
             'types/index': 'src/types/index.ts',
         },
         format: ['esm'],

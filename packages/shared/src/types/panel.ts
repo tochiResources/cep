@@ -37,16 +37,39 @@ export interface PanelClientOptions<TCustom extends CustomNotificationMap = Cust
      * with code `bridge_failed`). Use it to throw your project's own error type.
      */
     createError?: (message: string, details: PanelBridgeErrorDetails) => Error;
+    /**
+     * The host script to check, and reload once, when a call gets an empty reply:
+     * a path relative to the extension folder (or absolute). Default: this
+     * extension's `ScriptPath` in `CSXS/manifest.xml`.
+     */
+    hostScript?: string;
+    /**
+     * Diagnose an empty reply (default `true`): check that the dispatch global
+     * exists and, when it does not, report why the host script failed to load.
+     */
+    diagnose?: boolean;
 }
 
 /** What went wrong in a failed bridge call, passed to `createError`. */
 export interface PanelBridgeErrorDetails {
     /** The event that was called. */
     event: string;
-    /** `no_response`, `invalid_response`, or the host's error code for `ok: false`. */
+    /**
+     * `no_response`, `invalid_response`, `host_script_failed` (the host script
+     * threw while loading, so the dispatch global was never defined), or the
+     * host's error code for `ok: false`.
+     */
     reason: string;
     /** The first 200 characters of an invalid response. */
     response?: string;
+    /** `host_script_failed`: the host error's line. */
+    line?: number;
+    /** `host_script_failed`: the host error's message. */
+    message?: string;
+    /** `host_script_failed`: the file the host error came from, as the host reports it. */
+    fileName?: string;
+    /** `host_script_failed`: the host script that was checked. */
+    script?: string;
 }
 
 /**
@@ -66,6 +89,11 @@ export interface PanelClient<
 
     /** Invoke a bridge event, returning the raw response envelope. */
     dispatch<T = unknown>(event: string, payload?: unknown): Promise<BridgeResponse<T>>;
+    /**
+     * Forget the cached host check, so the next empty reply checks (and reloads)
+     * the host script again. Call it from a "Retry" action.
+     */
+    resetHostCheck(): void;
     /** Invoke an event and unwrap `data`, throwing on `ok: false`. */
     call<T = unknown>(event: string, payload?: unknown): Promise<T>;
     /** Evaluate a JSON-producing script and parse the result. */

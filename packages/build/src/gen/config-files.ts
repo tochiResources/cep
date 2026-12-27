@@ -7,7 +7,7 @@
  * is accepted; the first that exists wins.
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** The base file names (without extension) of each config file. */
@@ -30,4 +30,15 @@ export function findConfigFile(dir: string, baseName: string): string | undefine
         if (existsSync(candidate)) return candidate;
     }
     return undefined;
+}
+
+/**
+ * Read a config file as module source for the extractors. A `.json` config is
+ * wrapped as the module it stands for: the project config as
+ * `export default defineCEP(<json>)`, a panel/event config as `export default <json>`.
+ */
+export function readConfigSource(file: string, kind: keyof typeof CONFIG_FILES): string {
+    const text = readFileSync(file, 'utf8');
+    if (!file.endsWith('.json')) return text;
+    return kind === 'project' ? `export default defineCEP(${text});` : `export default ${text};`;
 }

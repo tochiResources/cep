@@ -27,9 +27,9 @@ AeToOsb is a monorepo:
 
 ## The config
 
-`apps/cep/cep.config.ts` declares four panels in one bundle:
+The extension's config declares four panels in one bundle:
 
-```ts
+```ts [apps/cep/cep.config.ts]
 export default defineCEP({
     bundleName: 'AeToOsb',
     // CEP 10 (Node 12.3) is the floor for its bundled WASM SDK.
@@ -99,9 +99,9 @@ A few things to note:
 
 The panel's `index.jsx`, the headless `headless.jsx` and the launcher's script
 all publish the same dispatch global, and the last one loaded wins. So every
-entry calls one shared bootstrap (`packages/sdk/src/install.ts`):
+entry calls one shared bootstrap:
 
-```ts
+```ts [packages/sdk/src/install.ts]
 import { installNotifier, registerHeadlessEvents, registerHostEvents } from '@tochii/cep/host';
 
 import { installBridge } from './bridge.js';
@@ -127,9 +127,9 @@ install();
 ## Custom wire names
 
 AeToOsb uses its own names rather than `cep_dispatch`, so it can't collide with
-another extension built on `@tochii/cep` (`packages/sdk/src/bridge.ts`):
+another extension built on `@tochii/cep`:
 
-```ts
+```ts [packages/sdk/src/bridge.ts]
 import {
     configureNotifications,
     createHostNotifications,
@@ -149,11 +149,11 @@ export function installBridge(version: string): void {
 }
 ```
 
-The SDK's panel client (`packages/sdk/src/panel`) extends the stock one. It
+The SDK's panel client extends the stock one. It
 passes the same dispatch name, throws AeToOsb's own `BridgeError` from its
 error package, and adds typed wrappers for its modules:
 
-```ts
+```ts [packages/sdk/src/panel/index.ts]
 import { createPanelClient as createCepPanelClient } from '@tochii/cep/panel';
 
 export function createPanelClient(options) {
@@ -186,10 +186,9 @@ export function getPanelClient() {
 
 ## Extending the SDK
 
-The host-side SDK spreads cep's generic client and adds AeToOsb's modules
-(`packages/sdk/src/client/index.ts`):
+The host-side SDK spreads cep's generic client and adds AeToOsb's modules:
 
-```ts
+```ts [packages/sdk/src/client/index.ts]
 import { createSdkClient as createCepSdkClient } from '@tochii/cep/sdk';
 
 export function createSdkClient(options = {}) {
@@ -211,9 +210,9 @@ composition analysis.
 
 ## Booting the panel
 
-`apps/cep/src/app/lib/boot.ts` runs before React mounts:
+The panel's boot step runs before React mounts:
 
-```ts
+```ts [apps/cep/src/app/lib/boot.ts]
 export function bootPanel({ container, mount, scope = globalThis }) {
     installLogging(); // first, so boot failures are logged
     preloadRuntimeCheck(scope); // AeToOsb's own version gate
@@ -259,9 +258,9 @@ only as a fallback. Webhooks and live sync frames are sealed with
 
 ## The build
 
-`apps/cep/package.json` chains the CLIs:
+The extension's scripts chain the CLIs:
 
-```json
+```json [apps/cep/package.json]
 {
     "build": "yarn build:panel && yarn build:worker && yarn manifest && yarn build:jsx && yarn modules && yarn package",
     "build:panel": "vp build",
@@ -271,7 +270,7 @@ only as a fallback. Webhooks and live sync frames are sealed with
     "modules": "cep-modules --source ../../node_modules --target dist/node_modules --module ws",
     "package": "cep-package --cep",
     "lint:es3": "cep-lint-es3 --path ../../packages/sdk/src/lib --path ../../packages/sdk/src/modules … --exclude csinterface",
-    "dev:install": "cep-dev --dist dist --id com.tochiresources.aetoosb --scope local --port 8092"
+    "dev:install": "cep-dev --dist dist --id moe.tochi.aetoosb --scope local --port 8092"
 }
 ```
 

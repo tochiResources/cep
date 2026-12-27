@@ -105,9 +105,23 @@ Besides `call`/`dispatch`, the client exposes:
 
 A failed call throws a `BridgeError` (exported from `@tochii/cep/panel`) with
 `code: 'bridge_failed'` and a `context` of `{ event, reason, response? }`. The
-`reason` is the host's error code for `ok: false`, or `no_response` /
-`invalid_response` when the reply is missing or isn't JSON, for example when the
-host script failed to load.
+`reason` is the host's error code for `ok: false`, `invalid_response` when the
+reply isn't JSON, or one of these when the reply is empty:
+
+- `host_script_failed`: the host script threw while loading, so the dispatch
+  global was never defined. The context adds the host error's `line`,
+  `message` and `fileName`, and the `script` that was checked.
+- `no_response`: the dispatch global exists but returned nothing.
+
+On the first empty reply, the client checks that the dispatch global exists. If
+it doesn't, the client reads the error the script recorded while loading
+([`cep-jsx`](/guide/build#_2-the-host-cep-jsx) records it on `$.global.__cep_load_error`).
+If no error was recorded, it reloads the script once with `$.evalFile`. When the
+reload installs the bridge, the call is retried. The result is cached;
+`client.resetHostCheck()` clears it, for example behind a "Retry" button. The
+script is this extension's `ScriptPath` in `CSXS/manifest.xml`, or the
+`hostScript` option (relative to the extension folder). Pass `diagnose: false`
+to turn the check off.
 
 ```ts
 import { BridgeError } from '@tochii/cep/panel';
@@ -130,19 +144,23 @@ const client = createPanelClient({
 
 ## Notifications (host → panel)
 
-```ts
-// host
+::: code-group
+
+```ts [src/sdk/entry.ts]
 import { notify, notifyProgress } from '@tochii/cep/host';
 
 notifyProgress(42, 'Rendering…'); // cep.progress { percent, message }
 notify('files.changed', { path: '/tmp/a.txt' }); // any custom name
+```
 
-// panel
+```ts [src/main.ts]
 const off = client.notifications.on('cep.progress', ({ percent }) => {
     console.log(percent);
 });
 client.notifications.once('cep.ready', ({ version }) => console.log(version));
 ```
+
+:::
 
 The host has a helper for each built-in notification: `notifyLog`,
 `notifyError`, `notifyMessage`, `notifyExportBegin`, `notifyExportProgress`,
@@ -179,7 +197,7 @@ client.notifications.on('files.changed', ({ path }) => console.log(path));
 You can rename the globals and the notification prefix, so two extensions
 built on `@tochii/cep` never overwrite each other's `cep_dispatch`:
 
-```ts [host]
+```ts [src/sdk/entry.ts]
 import {
     configureNotifications,
     createHostNotifications,
@@ -208,7 +226,7 @@ option you leave out falls back to `DEFAULT_DISPATCH_NAME`,
 
 On the panel side, pass the same dispatch name to the client:
 
-```ts [panel]
+```ts [src/main.ts]
 const client = createPanelClient<MyEvents, 'myext'>({
     evalScript: evalScriptPromise,
     dispatchName: 'myext_dispatch',
