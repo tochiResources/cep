@@ -169,9 +169,9 @@ binary: set `JSXBIN_BIN`, or pass a compiler to `applyJsxbin`.
 
 ### ZXP signing
 
-CEP won't install an unsigned `.zxp`. Configure signing in `cep.config.ts`:
+CEP won't install an unsigned `.zxp`. Configure signing in the config:
 
-```ts
+```ts [cep.config.ts]
 zxp: {
     tsa: 'digicert',               // timestamp authority: 'digicert' | 'apple' | URL
     cert: 'cert.p12',              // a real certificate…

@@ -4,12 +4,29 @@ The scaffolder is published as
 [`@tochii/create-cep`](https://www.npmjs.com/package/@tochii/create-cep). Its bin
 is `create-cep`, so every package manager's `create` shorthand works:
 
-```sh
-npm create @tochii/cep@latest            # interactive
-npm create @tochii/cep@latest my-ext     # into ./my-ext
-yarn create @tochii/cep my-ext
-pnpm create @tochii/cep my-ext
+::: code-group
+
+```sh [npm]
+npm create @tochii/cep@latest           # interactive
+npm create @tochii/cep@latest my-ext    # into ./my-ext
 ```
+
+```sh [yarn]
+yarn create @tochii/cep                 # interactive
+yarn create @tochii/cep my-ext          # into ./my-ext
+```
+
+```sh [pnpm]
+pnpm create @tochii/cep                 # interactive
+pnpm create @tochii/cep my-ext          # into ./my-ext
+```
+
+```sh [bun]
+bun create @tochii/cep                  # interactive
+bun create @tochii/cep my-ext           # into ./my-ext
+```
+
+:::
 
 npm turns `create @tochii/cep` into the `@tochii/create-cep` package (see the
 [npm-init docs](https://docs.npmjs.com/cli/v11/commands/npm-init#description)).
@@ -27,12 +44,37 @@ for:
 
 Everything can be passed on the command line instead:
 
-```sh
+::: code-group
+
+```sh [npm]
 npm create @tochii/cep@latest my-ext -- \
   --template default \
   --bundle-id com.acme.myext \
   --yes
 ```
+
+```sh [yarn]
+yarn create @tochii/cep my-ext \
+  --template default \
+  --bundle-id com.acme.myext \
+  --yes
+```
+
+```sh [pnpm]
+pnpm create @tochii/cep my-ext \
+  --template default \
+  --bundle-id com.acme.myext \
+  --yes
+```
+
+```sh [bun]
+bun create @tochii/cep my-ext \
+  --template default \
+  --bundle-id com.acme.myext \
+  --yes
+```
+
+:::
 
 | Flag                    | Description                                     |
 | ----------------------- | ----------------------------------------------- |
@@ -42,7 +84,7 @@ npm create @tochii/cep@latest my-ext -- \
 | `--no-install`          | Skip the install step in the "next steps" hint. |
 | `-h, --help`            | Show help.                                      |
 
-With npm, flags go after `--`. Yarn and pnpm pass them through directly.
+With npm, flags go after `--`. Yarn, pnpm and Bun pass them through directly.
 
 ## What it does
 
@@ -56,11 +98,33 @@ With npm, flags go after `--`. Yarn and pnpm pass them through directly.
 
 Then:
 
-```sh
+::: code-group
+
+```sh [npm]
 cd my-ext
 npm install
 npm run build
 ```
+
+```sh [yarn]
+cd my-ext
+yarn
+yarn build
+```
+
+```sh [pnpm]
+cd my-ext
+pnpm install
+pnpm build
+```
+
+```sh [bun]
+cd my-ext
+bun install
+bun run build
+```
+
+:::
 
 ## The `default` template
 

@@ -35,7 +35,7 @@ host.callSystem('whoami');
 host.evalFile(path);
 ```
 
-```ts [a test]
+```ts [tests/host.test.ts]
 import { setHost } from '@tochii/cep/host';
 
 // Any object implementing `Host` (app, os, readFile, writeFile, …).

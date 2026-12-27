@@ -9,15 +9,17 @@ script rebuilding, and Chrome DevTools attached to the panel.
 CEP only loads unsigned extensions when debug mode is on. Set `PlayerDebugMode`
 to `1` for your CSXS version once per machine. For CSXS 11, for example:
 
-```powershell
-# Windows
+::: code-group
+
+```powershell [Windows]
 reg add HKCU\Software\Adobe\CSXS.11 /v PlayerDebugMode /t REG_SZ /d 1 /f
 ```
 
-```sh
-# macOS
+```sh [macOS]
 defaults write com.adobe.CSXS.11 PlayerDebugMode 1
 ```
+
+:::
 
 Repeat for each `CSXS.<n>` your After Effects versions use.
 
@@ -61,7 +63,7 @@ the dev server, so the panel inside After Effects gets HMR. The next
 
 Keep Vite's `base` at `/` for the dev server and `./` for builds:
 
-```ts
+```ts [vite.config.ts]
 export default defineConfig(({ command }) => ({
     base: command === 'build' ? './' : '/',
     server: { host: '127.0.0.1', port: 5173, strictPort: true },

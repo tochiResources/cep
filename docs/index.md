@@ -45,6 +45,22 @@ It has no project-specific assumptions: names, bundle ids and events are yours.
 Each part ships as its own subpath export, so the host bundle only contains
 ES3-safe code and the panel bundle never pulls in the Node-only build toolkit.
 
-```sh
+::: code-group
+
+```sh [npm]
 npm create @tochii/cep@latest my-extension
 ```
+
+```sh [yarn]
+yarn create @tochii/cep my-extension
+```
+
+```sh [pnpm]
+pnpm create @tochii/cep my-extension
+```
+
+```sh [bun]
+bun create @tochii/cep my-extension
+```
+
+:::

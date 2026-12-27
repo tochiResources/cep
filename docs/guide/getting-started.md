@@ -23,12 +23,37 @@ into a [typed bridge](/guide/bridge).
 
 The quickest start is the scaffolder:
 
-```sh
+::: code-group
+
+```sh [npm]
 npm create @tochii/cep@latest my-extension
 cd my-extension
 npm install
 npm run build
 ```
+
+```sh [yarn]
+yarn create @tochii/cep my-extension
+cd my-extension
+yarn
+yarn build
+```
+
+```sh [pnpm]
+pnpm create @tochii/cep my-extension
+cd my-extension
+pnpm install
+pnpm build
+```
+
+```sh [bun]
+bun create @tochii/cep my-extension
+cd my-extension
+bun install
+bun run build
+```
+
+:::
 
 This gives you a panel, an ExtendScript host, an invisible headless host and a
 build that produces `release/<name>/<bundleId>.zip` and `.zxp`. See
@@ -37,9 +62,25 @@ build that produces `release/<name>/<bundleId>.zip` and `.zxp`. See
 
 ## Add it to an existing project
 
-```sh
+::: code-group
+
+```sh [npm]
 npm install @tochii/cep
 ```
+
+```sh [yarn]
+yarn add @tochii/cep
+```
+
+```sh [pnpm]
+pnpm add @tochii/cep
+```
+
+```sh [bun]
+bun add @tochii/cep
+```
+
+:::
 
 ### 1. Describe the extension
 

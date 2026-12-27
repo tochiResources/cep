@@ -16,7 +16,8 @@
         "@types/node": "catalog:",
         "typescript": "catalog:",
         "vite-plus": "catalog:",
-        "vitepress": "^1.6.4"
+        "vitepress": "^1.6.4",
+        "vitepress-plugin-group-icons": "^1.8.2"
     },
     "packageManager": "yarn@4.17.1",
     "engines": {

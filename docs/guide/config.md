@@ -108,7 +108,7 @@ plain objects work too.
 
 ## Events
 
-```ts
+```ts [cep.config.ts]
 events: {
     'files.changed': defineCEPEvent<{ path: string }>(),
 },
@@ -125,7 +125,7 @@ description becomes the generated JSDoc.
 [Build config reference](/reference/build-config) lists them all. The common
 ones:
 
-```ts
+```ts [cep.config.ts]
 paths: { dist: 'dist', outRoot: 'release', nodeModules: 'node_modules' },
 modules: ['ws'],                 // Node modules copied into dist/node_modules
 jsxbin: 'off',                   // 'copy' | 'replace' to ship JSXBIN
