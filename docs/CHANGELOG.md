@@ -1,8 +1,20 @@
 # Changelog
 
-## 0.2.5 (December 2026)
+## 0.2.6 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Documentation</summary>
+
+- Use code groups and file titles in examples and add a version menu ([#b595ead](https://github.com/tochiResources/cep/commit/b595ead) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<!-- release:end -->
+
+
+## 0.2.5 (December 2026)
 
 <details>
 <summary>Chores</summary>
@@ -10,9 +22,6 @@
 - Rename `com.tochiresources.*` ids to `moe.tochi.*` ([#8928c32](https://github.com/tochiResources/cep/commit/8928c32) by [T0chi](https://github.com/T0chi))
 
 </details>
-
-<!-- release:end -->
-
 
 ## 0.2.2 (December 2026)
 

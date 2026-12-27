@@ -1,8 +1,46 @@
 # Changelog
 
-## 0.2.5 (December 2026)
+## 0.2.6 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Documentation</summary>
+
+- Use code groups and file titles in examples and add a version menu ([#b595ead](https://github.com/tochiResources/cep/commit/b595ead) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>CI</summary>
+
+#### Release
+- Bump `@deltabox/toolchain` to `^3.4.10` and publish every public workspace ([#88dd169](https://github.com/tochiResources/cep/commit/88dd169) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Added
+- `@tochii/cep-docs`
+  - `vitepress-plugin-group-icons` `^1.8.2`
+
+#### Updated
+- `@tochii/cep`
+  - `@deltabox/toolchain` `^3.4.5` → `^3.4.10`
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.2.5 (December 2026)
 
 <details>
 <summary>Chores</summary>
@@ -20,9 +58,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.2.4 (December 2026)
 
