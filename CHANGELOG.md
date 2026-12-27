@@ -1,8 +1,30 @@
 # Changelog
 
-## 0.2.4 (December 2026)
+## 0.2.5 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Chores</summary>
+
+- Rename `com.tochiresources.*` ids to `moe.tochi.*` ([#8928c32](https://github.com/tochiResources/cep/commit/8928c32) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.2.4 (December 2026)
 
 <details>
 <summary>CI</summary>
@@ -21,9 +43,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.2.3 (December 2026)
 
