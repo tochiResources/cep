@@ -202,6 +202,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@antfu/install-pkg@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "@antfu/install-pkg@npm:2.1.0"
+  dependencies:
+    package-manager-detector: "npm:^1.8.0"
+    tinyexec: "npm:^1.3.1"
+  checksum: 10c0/b4f448a7ffb6d4b5a2fabbdecc3d619e2dfb01cb4ab030d04cfda3b8d98c62c6bea795ae181716c2d5cd97f10d78bfbee892fa7319a8bb3b469df8648bdf1755
+  languageName: node
+  linkType: hard
+
 "@babel/code-frame@npm:^7.0.0, @babel/code-frame@npm:^7.10.4":
   version: 7.29.7
   resolution: "@babel/code-frame@npm:7.29.7"
@@ -1609,9 +1619,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@deltabox/toolchain@npm:^3.4.5":
-  version: 3.4.5
-  resolution: "@deltabox/toolchain@npm:3.4.5"
+"@deltabox/toolchain@npm:^3.4.10":
+  version: 3.4.10
+  resolution: "@deltabox/toolchain@npm:3.4.10"
   dependencies:
     "@clack/prompts": "npm:^1.8.1"
     glob: "npm:^15.0.3"
@@ -1638,7 +1648,7 @@ __metadata:
       optional: true
   bin:
     dbx: dist/cli/index.js
-  checksum: 10c0/4303228af049b1e6428eb789214cda2d967b7f10f9c8840edfff095ba07dcb56b6a0dc3c3b90911d290c7a77e2a091313258810ff0c140f93ade83b1bcd6b471
+  checksum: 10c0/3302f205077e94c41470eeba3b6b46c7d788138f9e7a1bb9f5f2bff2645d9d2452546dd930a0f5a64dee919e66623e104f1bb522f04015b3e0b8abc92fe7704a
   languageName: node
   linkType: hard
 
@@ -1867,6 +1877,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@iconify-json/logos@npm:^1.2.11":
+  version: 1.2.21
+  resolution: "@iconify-json/logos@npm:1.2.21"
+  dependencies:
+    "@iconify/types": "npm:*"
+  checksum: 10c0/f4992df648dc9777bee749909a680fff93afb9c6d63c00f8b8d3c444fa9366c9e59de7b764f40aa278ad74f75b25220f56c92442fe46c0535edb0acc4e9e1163
+  languageName: node
+  linkType: hard
+
 "@iconify-json/simple-icons@npm:^1.2.21":
   version: 1.2.99
   resolution: "@iconify-json/simple-icons@npm:1.2.99"
@@ -1876,10 +1895,30 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@iconify/types@npm:*":
+"@iconify-json/vscode-icons@npm:^1.2.93":
+  version: 1.2.110
+  resolution: "@iconify-json/vscode-icons@npm:1.2.110"
+  dependencies:
+    "@iconify/types": "npm:*"
+  checksum: 10c0/0632db3f1f221f72f266b9ec0e0f3b2812c62ae455296149734843dfd1872a2d0db849cffa48c3f6802f2ff4dcbe53fff2e5b550cdec2ffac87dda550b668a44
+  languageName: node
+  linkType: hard
+
+"@iconify/types@npm:*, @iconify/types@npm:^2.0.0":
   version: 2.0.0
   resolution: "@iconify/types@npm:2.0.0"
   checksum: 10c0/65a3be43500c7ccacf360e136d00e1717f050b7b91da644e94370256ac66f582d59212bdb30d00788aab4fc078262e91c95b805d1808d654b72f6d2072a7e4b2
+  languageName: node
+  linkType: hard
+
+"@iconify/utils@npm:^3.1.4":
+  version: 3.1.8
+  resolution: "@iconify/utils@npm:3.1.8"
+  dependencies:
+    "@antfu/install-pkg": "npm:^2.1.0"
+    "@iconify/types": "npm:^2.0.0"
+    import-meta-resolve: "npm:^4.2.0"
+  checksum: 10c0/1535e9cf440e988d50953a69ed7736b01db7c8d23892bf615a2757e2862c44f70a01555deb5fc0a1f1f7f70b943ea27190d0b05a8c93ac6816b5d1f30b4cf48a
   languageName: node
   linkType: hard
 
@@ -2383,6 +2422,7 @@ __metadata:
     typescript: "catalog:"
     vite-plus: "catalog:"
     vitepress: "npm:^1.6.4"
+    vitepress-plugin-group-icons: "npm:^1.8.2"
   languageName: unknown
   linkType: soft
 
@@ -4663,6 +4703,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"package-manager-detector@npm:^1.8.0":
+  version: 1.10.0
+  resolution: "package-manager-detector@npm:1.10.0"
+  checksum: 10c0/5f80e5f1e3db18c7bea1af1789576fb5bc612bcefb55a7f6ce45d06709160f1bdb1e4ce350f246927ab4aa14c6e56a314eeb0c06f37793b38fef060accb5d33b
+  languageName: node
+  linkType: hard
+
 "parent-module@npm:^1.0.0":
   version: 1.0.1
   resolution: "parent-module@npm:1.0.1"
@@ -5653,6 +5700,22 @@ __metadata:
     yaml:
       optional: true
   checksum: 10c0/189cc5c2a69c43174d0fb3e5e21fe679f05ea3e8d0bdae5a3b5b6b47508913f4b642bbc96978a80987b84f78d091fcae20d776cc5d678eed2474274c07297044
+  languageName: node
+  linkType: hard
+
+"vitepress-plugin-group-icons@npm:^1.8.2":
+  version: 1.8.2
+  resolution: "vitepress-plugin-group-icons@npm:1.8.2"
+  dependencies:
+    "@iconify-json/logos": "npm:^1.2.11"
+    "@iconify-json/vscode-icons": "npm:^1.2.93"
+    "@iconify/utils": "npm:^3.1.4"
+  peerDependencies:
+    vite: ">=3"
+  peerDependenciesMeta:
+    vite:
+      optional: true
+  checksum: 10c0/6a6f0820a56ac40cf08b3063bc458f024ec5ff35930c424321bc93da6f248895d076bc3009e5ccf166b68af768068b9baa666fe73a74c57d2d7e1b63ce58e95c
   languageName: node
   linkType: hard
 
