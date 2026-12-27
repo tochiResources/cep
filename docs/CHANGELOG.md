@@ -1,8 +1,28 @@
 # Changelog
 
-## 0.2.6 (December 2026)
+## 0.3.0 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>New features</summary>
+
+#### Panel
+- Report why the host script failed to load instead of an empty bridge reply ([#778eb25](https://github.com/tochiResources/cep/commit/778eb25) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<details>
+<summary>Documentation</summary>
+
+- Generate the config and CLI reference from the schemas and publish `cep.config.schema.json` ([#77372c8](https://github.com/tochiResources/cep/commit/77372c8) by [T0chi](https://github.com/T0chi))
+
+</details>
+
+<!-- release:end -->
+
+
+## 0.2.6 (December 2026)
 
 <details>
 <summary>Documentation</summary>
@@ -10,9 +30,6 @@
 - Use code groups and file titles in examples and add a version menu ([#b595ead](https://github.com/tochiResources/cep/commit/b595ead) by [T0chi](https://github.com/T0chi))
 
 </details>
-
-<!-- release:end -->
-
 
 ## 0.2.5 (December 2026)
 
