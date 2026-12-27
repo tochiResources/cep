@@ -271,7 +271,7 @@ only as a fallback. Webhooks and live sync frames are sealed with
     "modules": "cep-modules --source ../../node_modules --target dist/node_modules --module ws",
     "package": "cep-package --cep",
     "lint:es3": "cep-lint-es3 --path ../../packages/sdk/src/lib --path ../../packages/sdk/src/modules … --exclude csinterface",
-    "dev:install": "cep-dev --dist dist --id com.tochiresources.aetoosb --scope local --port 8092"
+    "dev:install": "cep-dev --dist dist --id moe.tochi.aetoosb --scope local --port 8092"
 }
 ```
 

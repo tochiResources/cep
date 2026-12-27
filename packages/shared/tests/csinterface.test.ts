@@ -61,7 +61,7 @@ function installMockCep(): void {
         getCurrentApiVersion: () => JSON.stringify({ major: '9', minor: '0', micro: '0' }),
         getSystemPath: (pathType: string) => `C:/ext/${pathType}`,
         getApplicationID: () => 'AEFT',
-        getExtensionId: () => 'com.tochiresources.cep',
+        getExtensionId: () => 'moe.tochi.cep',
         getScaleFactor: () => 1,
         getOSInformation: () => 'Windows 10',
         getExtensions: () => '[]',
@@ -126,7 +126,7 @@ describe('csinterface · CSInterface facade', () => {
     it('delegates identity + paths', () => {
         const csi = createCSInterface();
         expect(csi).toBeInstanceOf(CSInterface);
-        expect(csi.getExtensionID()).toBe('com.tochiresources.cep');
+        expect(csi.getExtensionID()).toBe('moe.tochi.cep');
         expect(csi.getSystemPath('extension')).toBe('C:/ext/extension');
         expect(csi.getHostCapabilities()?.EXTENDED_PANEL_MENU).toBe(true);
     });
