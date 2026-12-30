@@ -1,8 +1,57 @@
 # Changelog
 
-## 0.3.0 (December 2026)
+## 0.4.0 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>New features</summary>
+
+#### Build
+<ul>
+<li>
+<details>
+<summary>Add cepCompat Vite plugin for Node require probes (<a href="https://github.com/tochiResources/cep/commit/29d2ea36036bace83885627675d7792c7fd7e5d0">#29d2ea3</a> by <a href="https://github.com/T0chi">T0chi</a>)</summary>
+
+- Add a `@tochii/cep/build/compat` Vite plugin that rewrites Node-oriented `createRequire(import.meta.url)` and top-level `await import("node:module")` probes to CEP's host `require`. The AST-based transform handles minified and aliased bindings, both static and dynamic imports, and is wired into the default template plus the build docs. Re-export it from `@tochii/cep/build`.
+
+</details>
+</li>
+</ul>
+
+</details>
+
+<details>
+<summary>Chores</summary>
+
+#### Templates
+<ul>
+<li>
+<details>
+<summary>Enable cepCompat in the default Vite config (<a href="https://github.com/tochiResources/cep/commit/d9e51638ff36c2a81b09b3c645b9c7cea8f55706">#d9e5163</a> by <a href="https://github.com/T0chi">T0chi</a>)</summary>
+
+- Add the compatibility plugin to the tracked scaffold template so new extensions get Node `createRequire` probing patched out of the box.
+
+</details>
+</li>
+</ul>
+
+</details>
+
+### Package changes
+
+#### Removed
+- `@tochii/cep-template-default`
+  - `@tochii/cep` `^0.1.0`
+  - `@types/node` `^22.20.8`
+  - `tsx` `^4.23.16`
+  - `typescript` `^7.0.2`
+  - `vite` `^8.4.6`
+
+<!-- release:end -->
+
+
+## 0.3.0 (December 2026)
 
 <details>
 <summary>New features</summary>
@@ -57,9 +106,6 @@
   - `tsx` `^4.23.16`
   - `typescript` `^7.0.2`
   - `vite` `^8.4.6`
-
-<!-- release:end -->
-
 
 ## 0.2.6 (December 2026)
 

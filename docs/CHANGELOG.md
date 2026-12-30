@@ -1,8 +1,30 @@
 # Changelog
 
-## 0.3.0 (December 2026)
+## 0.4.0 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>New features</summary>
+
+#### Build
+<ul>
+<li>
+<details>
+<summary>Add cepCompat Vite plugin for Node require probes (<a href="https://github.com/tochiResources/cep/commit/29d2ea36036bace83885627675d7792c7fd7e5d0">#29d2ea3</a> by <a href="https://github.com/T0chi">T0chi</a>)</summary>
+
+- Add a `@tochii/cep/build/compat` Vite plugin that rewrites Node-oriented `createRequire(import.meta.url)` and top-level `await import("node:module")` probes to CEP's host `require`. The AST-based transform handles minified and aliased bindings, both static and dynamic imports, and is wired into the default template plus the build docs. Re-export it from `@tochii/cep/build`.
+
+</details>
+</li>
+</ul>
+
+</details>
+
+<!-- release:end -->
+
+
+## 0.3.0 (December 2026)
 
 <details>
 <summary>New features</summary>
@@ -18,9 +40,6 @@
 - Generate the config and CLI reference from the schemas and publish `cep.config.schema.json` ([#77372c8](https://github.com/tochiResources/cep/commit/77372c8) by [T0chi](https://github.com/T0chi))
 
 </details>
-
-<!-- release:end -->
-
 
 ## 0.2.6 (December 2026)
 
