@@ -1,8 +1,30 @@
 # Changelog
 
-## 0.4.0 (December 2026)
+## 0.4.1 (December 2026)
 
 <!-- release:start -->
+
+<details>
+<summary>Bug fixes</summary>
+
+#### Build
+<ul>
+<li>
+<details>
+<summary>Split minified super sequences for legacy targets (<a href="https://github.com/tochiResources/cep/commit/23b75296a7e0f364c1564e20e8d3ecd2766ebd7f">#23b7529</a> by <a href="https://github.com/T0chi">T0chi</a>)</summary>
+
+- Normalize comma-separated derived-class constructor statements before Vite's Oxc lowering for old Chromium targets emits invalid nested super calls in CEP 5 chrom37 builds.
+
+</details>
+</li>
+</ul>
+
+</details>
+
+<!-- release:end -->
+
+
+## 0.4.0 (December 2026)
 
 <details>
 <summary>New features</summary>
@@ -20,9 +42,6 @@
 </ul>
 
 </details>
-
-<!-- release:end -->
-
 
 ## 0.3.0 (December 2026)
 
