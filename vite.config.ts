@@ -277,6 +277,7 @@ export default defineConfig({
             'delegate/index': 'src/delegate/index.ts',
             'delegate/worker': 'src/delegate/worker.ts',
             'build/assets': 'src/build/assets.ts',
+            'build/compat': 'src/build/compat.ts',
             'build/config': 'src/build/config.ts',
             'build/css': 'src/build/css.ts',
             'build/dev': 'src/build/dev.ts',

@@ -7,6 +7,7 @@
  */
 
 export { copyAssets, copyZipAssets } from '@tochii/cep-build/assets';
+export { cepCompat, patchCepCompatCode } from '@tochii/cep-build/compat';
 export {
     buildExtension,
     compileDistJsxbin,
@@ -49,6 +50,8 @@ export type {
     BuildExtensionOptions,
     BuildExtensionResult,
     BuildJsxOptions,
+    CepCompatOptions,
+    CepCompatPlugin,
     CepConfig,
     CepCssOptions,
     CepHostConfig,

@@ -22,6 +22,7 @@ export default defineConfig({
             index: 'src/index.ts',
             'assets/index': 'src/assets/index.ts',
             'assets/cli': 'src/assets/cli.ts',
+            'compat/index': 'src/compat/index.ts',
             'jsx/index': 'src/jsx/index.ts',
             'jsx/cli': 'src/jsx/cli.ts',
             'jsx/cli-lint': 'src/jsx/cli-lint.ts',

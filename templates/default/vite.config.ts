@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 
 import { defineConfig } from 'vite';
 
+import { cepCompat } from '@tochii/cep/build/compat';
 import { cepCss, loadThemeTokens } from '@tochii/cep/build/css';
 
 /**
@@ -17,6 +18,7 @@ const tokensPath = resolve(srcRoot, 'theme.css');
 export default defineConfig({
     base: './',
     root: srcRoot,
+    plugins: [cepCompat()],
     css: { postcss: { plugins: [cepCss({ customProperties: loadThemeTokens(tokensPath) })] } },
     server: { host: '127.0.0.1', port: 5173, strictPort: true },
     build: {

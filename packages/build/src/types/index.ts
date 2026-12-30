@@ -4,6 +4,7 @@
  */
 
 export type * from './assets.js';
+export type * from './compat.js';
 export type * from './config.js';
 export type * from './css.js';
 export type * from './dev.js';

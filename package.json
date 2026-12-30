@@ -1,6 +1,6 @@
 {
     "name": "@tochii/cep",
-    "version": "0.3.0",
+    "version": "0.4.1",
     "description": "After Effects CEP Extension framework for building extensions using modern languages.",
     "keywords": [
         "after-effects",
@@ -121,6 +121,7 @@
         "./crypto/node": "./dist/crypto-node.js",
         "./build": "./dist/build.js",
         "./build/assets": "./dist/build/assets.js",
+        "./build/compat": "./dist/build/compat.js",
         "./build/config": "./dist/build/config.js",
         "./build/css": "./dist/build/css.js",
         "./build/dev": "./dist/build/dev.js",
