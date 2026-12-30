@@ -73,7 +73,16 @@ describe('cepCompat', () => {
         expect(patched).toContain('createRequire:');
     });
 
-    it('leaves modules without createRequire untouched', () => {
+    it('splits minified super comma sequences in derived constructors', () => {
+        const source =
+            'class Base{};class Child extends Base{x;constructor(e){super(e),this.x=e}};';
+        const patched = patchCepCompatCode(source, 'chunk.js');
+        expect(patched).toContain('super(e); this.x=e;');
+        expect(patched).not.toContain('super(e),this.x=e');
+        expect(patchCepCompatCode(patched, 'chunk.js')).toBe(patched);
+    });
+
+    it('leaves modules without createRequire or super calls untouched', () => {
         const source = 'export function createClient() { return {}; }\n';
         expect(patchCepCompatCode(source, 'app.js')).toBe(source);
     });

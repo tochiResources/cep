@@ -64,6 +64,9 @@ dependencies (for example the osb-toolkit WASM SDK). It rewrites their
 `createRequire(import.meta.url)` and top-level `await import("node:module")`
 probes to CEP's host `require`, including minified output, so neither the panel
 build nor a CommonJS worker build keeps top-level await or `import.meta.url`.
+It also splits minified derived-class `super(...), ...` comma expressions
+before old Chromium target lowering, avoiding invalid nested `super` calls in
+the generated chunks.
 
 ```ts [vite.config.ts]
 import { resolve } from 'node:path';

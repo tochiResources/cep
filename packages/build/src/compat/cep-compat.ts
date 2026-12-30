@@ -17,6 +17,12 @@ import type {
  * - a top-level `await import("node:module")` used to read `.createRequire`,
  *   which is unsupported by CEP's Chromium and by CommonJS worker output.
  *
+ * It also splits minified derived-class constructors whose `super(...)` call
+ * shares a comma expression with the following statements. Oxc's lowering for
+ * old Chromium targets emits an invalid nested `super` call for
+ * `constructor(){ super(...), this.x = ... }`, which breaks parsing in CEP 5's
+ * Chromium 37 even though the original syntax is valid.
+ *
  * Minifiers rename bindings, drop comments and collapse lines, so the transform
  * parses the module and rewrites these constructs by AST rather than matching
  * a particular generated spelling. Both probes become lookups of CEP's host
@@ -193,6 +199,27 @@ function collectReplacements(ast: AstNode, code: string): Replacement[] {
     const memberExpressions: AstNode[] = [];
 
     for (const node of nodes) {
+        if (node.type === 'ExpressionStatement') {
+            const expression = node.expression as AstNode | undefined;
+            const expressions =
+                expression?.type === 'SequenceExpression'
+                    ? ((expression.expressions as AstNode[] | undefined) ?? [])
+                    : [];
+            const hasSuperCall = expressions.some(item => {
+                if (item.type !== 'CallExpression') return false;
+                return (item.callee as AstNode | undefined)?.type === 'Super';
+            });
+            if (hasSuperCall && expressions.length > 1 && node.start != null && node.end != null) {
+                replacements.push({
+                    start: node.start,
+                    end: node.end,
+                    text: `${expressions
+                        .map(item => code.slice(item.start ?? 0, item.end ?? 0))
+                        .join('; ')};`,
+                });
+            }
+        }
+
         if (staticBindings.size > 0 && node.type === 'CallExpression') {
             const callee = node.callee as AstNode | undefined;
             if (callee?.type === 'Identifier' && staticBindings.has(String(callee.name))) {
@@ -304,7 +331,7 @@ function matchesAny(id: string, patterns: readonly RegExp[] | undefined): boolea
 
 /** Transform a module's Node `createRequire` probes for CEP. */
 export function patchCepCompatCode(code: string, id = 'module.js'): string {
-    if (!code.includes('createRequire')) return code;
+    if (!code.includes('createRequire') && !code.includes('super(')) return code;
     const ast = parseModule(code, id);
     if (!ast) return code;
     const replacements = collectReplacements(ast, code);
