@@ -7,6 +7,7 @@
  */
 
 export * from './assets/index.js';
+export * from './compat/index.js';
 export * from './config.js';
 export * from './css/index.js';
 export * from './dev/index.js';

@@ -48,6 +48,7 @@
     "exports": {
         ".": "./dist/index.js",
         "./assets": "./dist/assets/index.js",
+        "./compat": "./dist/compat/index.js",
         "./config": "./dist/config.js",
         "./gen": "./dist/gen/index.js",
         "./jsx": "./dist/jsx/index.js",

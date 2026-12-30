@@ -16,6 +16,7 @@
             "@tochii/cep-shared/types/*": ["./packages/shared/src/types/*.ts"],
             "@tochii/cep-build": ["./packages/build/src/index.ts"],
             "@tochii/cep-build/assets": ["./packages/build/src/assets/index.ts"],
+            "@tochii/cep-build/compat": ["./packages/build/src/compat/index.ts"],
             "@tochii/cep-build/config": ["./packages/build/src/config.ts"],
             "@tochii/cep-build/css": ["./packages/build/src/css/index.ts"],
             "@tochii/cep-build/dev": ["./packages/build/src/dev/index.ts"],

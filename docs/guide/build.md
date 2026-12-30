@@ -3,13 +3,13 @@
 The build toolkit ships inside `@tochii/cep` in two forms: the `cep-*` CLIs, and
 typed helpers under `@tochii/cep/build/*`. A build has five steps:
 
-| Step                         | CLI            | Helper                               | Output                        |
-| ---------------------------- | -------------- | ------------------------------------ | ----------------------------- |
-| 1. Panel                     | `vite build`   | `cepCss` (`build/css`)               | `dist/*.html`, `dist/assets/` |
-| 2. Host                      | `cep-jsx`      | `buildJsx` (`build/jsx`)             | `dist/bin/*.jsx` (ES3)        |
-| 3. Manifest                  | `cep-manifest` | `buildManifest` (`build/manifest`)   | `dist/CSXS/manifest.xml`      |
-| 4. Node modules _(optional)_ | `cep-modules`  | `installModules` (`build/modules`)   | `dist/node_modules/`          |
-| 5. Package                   | `cep-package`  | `packageExtension` (`build/package`) | release dir, `.zip`, `.zxp`   |
+| Step                         | CLI            | Helper                                               | Output                        |
+| ---------------------------- | -------------- | ---------------------------------------------------- | ----------------------------- |
+| 1. Panel                     | `vite build`   | `cepCss` (`build/css`), `cepCompat` (`build/compat`) | `dist/*.html`, `dist/assets/` |
+| 2. Host                      | `cep-jsx`      | `buildJsx` (`build/jsx`)                             | `dist/bin/*.jsx` (ES3)        |
+| 3. Manifest                  | `cep-manifest` | `buildManifest` (`build/manifest`)                   | `dist/CSXS/manifest.xml`      |
+| 4. Node modules _(optional)_ | `cep-modules`  | `installModules` (`build/modules`)                   | `dist/node_modules/`          |
+| 5. Package                   | `cep-package`  | `packageExtension` (`build/package`)                 | release dir, `.zip`, `.zxp`   |
 
 `cep-release` (`buildRelease`) runs packaging plus checksums and a delivery zip,
 for CI. Each CLI's flags are in the [CLI reference](/reference/cli).
@@ -59,11 +59,18 @@ CEP renders panels in an old Chromium: 37 on CEP 5 / AE CC 2014. Build for it,
 and run CSS through `cepCss`. It inlines CSS custom properties and lowers
 modern syntax that Chromium 37 doesn't parse.
 
+Add `cepCompat` when the panel or a bundled worker imports Node-oriented
+dependencies (for example the osb-toolkit WASM SDK). It rewrites their
+`createRequire(import.meta.url)` and top-level `await import("node:module")`
+probes to CEP's host `require`, including minified output, so neither the panel
+build nor a CommonJS worker build keeps top-level await or `import.meta.url`.
+
 ```ts [vite.config.ts]
 import { resolve } from 'node:path';
 
 import { defineConfig } from 'vite';
 
+import { cepCompat } from '@tochii/cep/build/compat';
 import { cepCss, loadThemeTokens } from '@tochii/cep/build/css';
 
 const srcRoot = resolve(import.meta.dirname, 'src');
@@ -71,6 +78,7 @@ const srcRoot = resolve(import.meta.dirname, 'src');
 export default defineConfig({
     base: './', // CEP loads the extension over file://
     root: srcRoot, // so index.html lands at dist/index.html, where MainPath expects it
+    plugins: [cepCompat()],
     css: {
         postcss: {
             plugins: [cepCss({ customProperties: loadThemeTokens(resolve(srcRoot, 'theme.css')) })],
